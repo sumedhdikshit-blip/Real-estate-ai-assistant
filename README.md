@@ -1,87 +1,54 @@
-# 🏠 PropAI — AI Powered Real Estate Assistant
+# PropAI — AI Powered Real Estate Assistant 🏠
 
-PropAI is an intelligent Real Estate AI Assistant built to simplify Indian real estate concepts using natural language conversations.
+PropAI is a Real Estate AI Assistant that helps people understand Indian real estate stuff (RERA, home loans, stamp duty, carpet area vs built-up area, etc.) by just asking questions in plain English.
 
-The application leverages Groq's ultra-fast Llama 3.1 model, FastAPI, and a modern web interface to provide instant answers to property-related questions. Whether users need information about RERA regulations, home loans, stamp duty, carpet area calculations, or investment opportunities, PropAI delivers contextual and source-backed responses.
-
----
-
-## 🚀 Features
-
-### 🤖 AI-Powered Question Answering
-
-Ask real estate questions in plain English and receive accurate, contextual answers.
-
-### 🏘️ Real Estate Knowledge Assistant
-
-Get insights about:
-
-* RERA Regulations
-* Property Buying Process
-* Home Loans
-* Stamp Duty & Registration
-* Property Investment
-* Carpet Area vs Built-Up Area
-* Property Documentation
-* Tax Benefits on Home Loans
-
-### 💬 Multi-Turn Conversations
-
-Maintains conversational context for a more natural chat experience.
-
-### ⚡ Lightning Fast Responses
-
-Powered by Groq's high-performance inference infrastructure.
-
-### 📚 Source Attribution
-
-Responses include information sources to improve transparency and trust.
-
-### 🎨 Modern User Interface
-
-Responsive frontend built using:
-
-* HTML
-* CSS
-* JavaScript
-
-Works seamlessly across desktop and mobile devices.
+It's built with FastAPI on the backend and uses Groq's Llama 3.1 model for fast responses, with a simple web UI on top.
 
 ---
 
-## 🏗️ System Architecture
+## Features
 
+- **Ask anything real estate related** — RERA, home loans, stamp duty, property documentation, tax benefits, investment advice, etc.
+- **Multi-turn chat** — it remembers context within a conversation, so you can ask follow-up questions naturally.
+- **Fast responses** thanks to Groq's inference speed.
+- **Source attribution** — answers come with the sources they were based on, so you're not just trusting a black box.
+- **Simple responsive UI** built with HTML/CSS/JS, works fine on mobile too.
+
+---
+
+## How it works
+
+```text
 User Query
-↓
+   ↓
 Frontend (HTML/CSS/JS)
-↓
+   ↓
 FastAPI Backend
-↓
-Prompt Processing Layer
-↓
-Groq Llama 3.1 Model
-↓
+   ↓
+Prompt Processing
+   ↓
+Groq Llama 3.1
+   ↓
 Knowledge Sources
-↓
-AI Response with Sources
+   ↓
+Response + Sources
+```
 
 ---
 
-## 🛠️ Technology Stack
+## Tech Stack
 
-| Component              | Technology                |
-| ---------------------- | ------------------------- |
-| Backend                | FastAPI                   |
-| AI Model               | Groq Llama 3.1 8B Instant |
-| Programming Language   | Python                    |
-| Frontend               | HTML, CSS, JavaScript     |
-| Web Scraping           | BeautifulSoup4            |
-| HTTP Client            | HTTPX                     |
-| Environment Management | Python Dotenv             |
+- Backend: FastAPI
+- AI Model: Groq Llama 3.1 8B Instant
+- Language: Python
+- Frontend: HTML, CSS, JS
+- Scraping: BeautifulSoup4
+- HTTP client: HTTPX
+- Env management: python-dotenv
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```text
 PropAI/
@@ -103,194 +70,124 @@ PropAI/
 └── README.md
 ```
 
-## 📸 Application Preview
+---
 
-### Home Screen
+## Preview
 
+**Home Screen**
 ![Home Screen](images_project-demo.png)
 
-### Chat Interface
-
+**Chat Interface**
 ![Chat Interface](image_project_demo_2.png)
 
 ---
 
-## 💬 Example Questions
+## Example questions you can ask
 
-* What is RERA and why is it important?
-* What documents are required for purchasing a flat?
-* What is the difference between carpet area and built-up area?
-* How is stamp duty calculated in Maharashtra?
-* What are the tax benefits of a home loan?
-* Is Thane a good location for real estate investment?
-* What should I verify before buying an under-construction property?
+- What is RERA and why does it matter?
+- What documents do I need to buy a flat?
+- What's the difference between carpet area and built-up area?
+- How is stamp duty calculated in Maharashtra?
+- What tax benefits do I get on a home loan?
+- Is Thane a good area to invest in right now?
+- What should I check before buying an under-construction property?
 
 ---
 
-## 📡 API Documentation
+## API
 
-### Health Check Endpoint
-
+### Health check
 ```http
 GET /health
 ```
-
-Response:
-
 ```json
-{
-  "status": "healthy"
-}
+{ "status": "healthy" }
 ```
 
-### Chat Endpoint
-
+### Chat
 ```http
 POST /chat
 ```
-
 Request:
-
 ```json
-{
-  "question": "What is RERA?"
-}
+{ "question": "What is RERA?" }
 ```
-
 Response:
-
 ```json
 {
   "answer": "RERA stands for Real Estate Regulatory Authority...",
-  "sources": [
-    "Housing.com",
-    "MagicBricks"
-  ]
+  "sources": ["Housing.com", "MagicBricks"]
 }
 ```
 
 ---
 
-## ⚙️ Installation
+## Setup
 
-### Clone Repository
-
+Clone the repo:
 ```bash
 git clone https://github.com/yourusername/PropAI.git
-
 cd PropAI
 ```
 
-### Create Virtual Environment
-
+Create and activate a virtual environment:
 ```bash
 python -m venv venv
 ```
+Windows: `venv\Scripts\activate`
+Linux/Mac: `source venv/bin/activate`
 
-Activate environment:
-
-Windows
-
-```bash
-venv\Scripts\activate
-```
-
-Linux/Mac
-
-```bash
-source venv/bin/activate
-```
-
-### Install Dependencies
-
+Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
----
-
-## 🔐 Environment Variables
-
-Create a `.env` file in the project root:
-
+Add your Groq API key in a `.env` file:
 ```env
 GROQ_API_KEY=your_api_key_here
 ```
 
----
-
-## ▶️ Run Application
-
-Start FastAPI server:
-
+Run it:
 ```bash
 uvicorn api:app --reload
 ```
 
-Application will be available at:
-
-```text
-http://127.0.0.1:8000
-```
+It'll be live at `http://127.0.0.1:8000`.
 
 ---
 
-## 📚 Knowledge Sources
+## Knowledge Sources
 
-PropAI gathers information from trusted Indian real estate platforms:
-
-* MagicBricks
-* 99acres
-* Housing.com
-* Government RERA Resources
+Info is pulled from sites like MagicBricks, 99acres, Housing.com, and official RERA resources.
 
 ---
 
-## 🔮 Future Enhancements
+## Things I want to add eventually
 
-* Property Price Prediction
-* Vector Database Integration
-* Retrieval Augmented Generation (RAG)
-* Voice Assistant Support
-* Multi-Language Queries
-* Property Comparison Engine
-* Real-Time Market Trends
-* RERA Project Verification
-* Property Recommendation System
+- Price prediction
+- Proper vector DB + RAG setup instead of basic scraping
+- Voice input
+- Multi-language support
+- Property comparison tool
+- Real-time market trends
+- RERA project verification
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
-Contributions are welcome.
-
-To contribute:
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit changes
-4. Submit a pull request
+Feel free to fork it, make a branch, and send a PR if you've got improvements or fixes.
 
 ---
 
-## 📄 License
+## License
 
-This project is licensed under the MIT License.
+MIT
 
 ---
 
-## 👨‍💻 Author
+## Author
 
-**Sumedh Dikshit**
+Sumedh Dikshit — AI & Python developer, working mostly with FastAPI, LLMs, and RAG-based apps.
 
-AI & Python Developer
-
-Focused on building intelligent applications using:
-
-* FastAPI
-* Large Language Models (LLMs)
-* RAG Architectures
-* Generative AI
-* Backend Engineering
-
-⭐ If you found this project useful, consider giving it a star on GitHub.
+If this was useful, a star on the repo would mean a lot 🙂
