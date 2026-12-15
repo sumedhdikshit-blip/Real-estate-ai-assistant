@@ -1,225 +1,170 @@
-"""
-Real Estate AI Assistant - FastAPI Backend
-Uses Groq's Llama 3 to answer real estate questions with pre-loaded knowledge sources.
-"""
+"""PropAI - FastAPI backend.
 
-from fastapi import FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
-from groq import Groq
+Run:   uvicorn api:app --reload        then open http://127.0.0.1:8000
+"""
+from __future__ import annotations
+
+import logging
 import os
-from dotenv import load_dotenv
-import httpx
-from bs4 import BeautifulSoup
 import time
+from collections import defaultdict, deque
+from contextlib import asynccontextmanager
+from pathlib import Path
 
-# Load environment variables from .env file
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, ConfigDict, Field
+
+from rag import ingest, store
+from rag.assistant import Assistant
+from rag.embeddings import Embedder
+from rag.llm import make_llm
+from rag.rates import DESCRIPTION as RATES_DESC, DOC_ID as RATES_ID, TITLE as RATES_TITLE, Rates, DATA as RATES_FILE
+from rag.retriever import Retriever
+
 load_dotenv()
-print("Groq API Key Loaded Successfully")
+log = logging.getLogger("propai")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
-# Initialize FastAPI app
-app = FastAPI(
-    title="Real Estate AI Assistant",
-    description="AI-powered real estate Q&A using Groq Llama 3",
-    version="1.0.0"
-)
-
-# Allow frontend to talk to backend (CORS)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # In production, restrict to your domain
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Initialize Groq client with API key from .env
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
-
-# ─────────────────────────────────────────────
-# PRE-LOADED REAL ESTATE KNOWLEDGE SOURCES
-# These are fetched once at startup and stored in memory.
-# ─────────────────────────────────────────────
-KNOWLEDGE_SOURCES = [
-    {
-        "name": "MagicBricks - Real Estate Guide",
-        "url": "https://www.magicbricks.com/blog/real-estate-terms-glossary/115454.html",
-        "description": "Comprehensive glossary of Indian real estate terms"
-    },
-    {
-        "name": "99acres - Property Buying Guide",
-        "url": "https://www.99acres.com/articles/guide-to-buying-property-in-india.html",
-        "description": "Step-by-step guide to buying property in India"
-    },
-    {
-        "name": "Housing.com - RERA Guide",
-        "url": "https://housing.com/news/rera-real-estate-regulatory-authority/",
-        "description": "Complete RERA guide for homebuyers"
-    }
-]
-
-# Global variable to store scraped knowledge
-knowledge_base = {}
-
-def scrape_website(url: str, timeout: int = 10) -> str:
-    """
-    Scrapes plain text from a URL using BeautifulSoup.
-    Returns cleaned text or an empty string on failure.
-    """
-    try:
-        headers = {"User-Agent": "Mozilla/5.0 (compatible; RealEstateBot/1.0)"}
-        response = httpx.get(url, headers=headers, timeout=timeout, follow_redirects=True)
-        response.raise_for_status()
-
-        soup = BeautifulSoup(response.text, "html.parser")
-
-        # Remove script/style tags to get clean text
-        for tag in soup(["script", "style", "nav", "footer", "header"]):
-            tag.decompose()
-
-        text = soup.get_text(separator="\n", strip=True)
-        # Limit to ~3000 chars to stay within Groq token limits
-        return text[:3000]
-    except Exception as e:
-        print(f"⚠️  Could not scrape {url}: {e}")
-        return ""
+ROOT = Path(__file__).resolve().parent
+MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.25"))
+RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))
 
 
-# ─────────────────────────────────────────────
-# STARTUP: Load knowledge base from websites
-# ─────────────────────────────────────────────
-@app.on_event("startup")
-async def load_knowledge_base():
-    """Scrape all pre-defined real estate websites on server startup."""
-    print("🏠 Loading real estate knowledge base...")
-    for source in KNOWLEDGE_SOURCES:
-        print(f"  Fetching: {source['url']}")
-        content = scrape_website(source["url"])
-        knowledge_base[source["name"]] = {
-            "url": source["url"],
-            "description": source["description"],
-            "content": content if content else source["description"]  # fallback
-        }
-    print(f"✅ Knowledge base loaded with {len(knowledge_base)} sources.")
+# ---- request / response models --------------------------------------------
+class Message(BaseModel):
+    role: str = Field(pattern="^(user|assistant)$")
+    content: str = Field(max_length=2000)
 
 
-# ─────────────────────────────────────────────
-# Pydantic models for request/response
-# ─────────────────────────────────────────────
 class ChatRequest(BaseModel):
-    question: str
-    chat_history: list[dict] = []  # Previous messages for context
+    question: str = Field(min_length=1, max_length=500)
+    chat_history: list[Message] = Field(default_factory=list, max_length=20)
+
+
+class Source(BaseModel):
+    name: str
+    url: str = ""
+    description: str = ""
+    snippet: str = ""
+    score: float = 0.0
+    cited: bool = False
 
 
 class ChatResponse(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
     answer: str
-    sources: list[dict]
+    sources: list[Source]
     model_used: str
+    mode: str  # llm | extractive | out_of_scope
+    query_used: str
+    top_similarity: float
+    disclaimer: str
 
 
-# ─────────────────────────────────────────────
-# Build the system prompt with injected knowledge
-# ─────────────────────────────────────────────
-def build_system_prompt() -> str:
-    """
-    Constructs a system prompt that includes scraped real estate content.
-    This is the 'RAG' (Retrieval Augmented Generation) step.
-    """
-    knowledge_text = ""
-    for name, data in knowledge_base.items():
-        knowledge_text += f"\n\n--- SOURCE: {name} ({data['url']}) ---\n"
-        knowledge_text += data["content"]
-
-    return f"""You are a knowledgeable and friendly Real Estate AI Assistant specializing in Indian real estate.
-You help users understand property buying, legal terms, RERA regulations, stamp duty, carpet area, 
-home loans, and all aspects of Indian real estate.
-
-Use the following real estate knowledge to answer questions accurately:
-{knowledge_text}
-
-Guidelines:
-- Answer clearly and concisely in simple language
-- Use bullet points for lists of documents or steps
-- Always mention relevant Indian laws or regulations when applicable
-- If unsure, say so honestly — don't make up data
-- Format currency in Indian style (₹ lakhs/crores)
-- Be helpful and encouraging to first-time homebuyers
-"""
+# ---- tiny in-memory rate limiter (per client IP) ----------------------------
+_hits: dict[str, deque] = defaultdict(deque)
 
 
-# ─────────────────────────────────────────────
-# API ENDPOINTS
-# ─────────────────────────────────────────────
+def rate_limit(request: Request) -> None:
+    now = time.time()
+    window = _hits[request.client.host if request.client else "unknown"]
+    while window and now - window[0] > 60:
+        window.popleft()
+    if len(window) >= RATE_LIMIT:
+        raise HTTPException(status_code=429, detail="Too many requests. Please wait a minute.")
+    window.append(now)
+
+
+# ---- start-up: load (or build) the index -----------------------------------
+def build_assistant() -> Assistant:
+    embedder = Embedder()
+    if not ingest.index_is_fresh(model_name=embedder.name):
+        log.info("Index missing or out of date, building it from knowledge/ ...")
+        ingest.build_index(embedder)
+    chunks, vectors, meta = store.load(ingest.INDEX_DIR)
+    retriever = Retriever(chunks, vectors, embedder, min_similarity=MIN_SIMILARITY)
+    llm = make_llm()
+    log.info("Ready: %d chunks, vector backend=%s, model=%s",
+             len(chunks), retriever.store.backend, llm.name if llm else "none (extractive mode)")
+    rates = Rates.load() if RATES_FILE.exists() else None
+    return Assistant(retriever, llm, rates=rates)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    if not hasattr(app.state, "assistant"):  # tests set a fake one before start-up
+        app.state.assistant = build_assistant()
+    yield
+
+
+app = FastAPI(title="PropAI - Real Estate Assistant",
+              description="Answers Indian real estate questions from a knowledge base, with citations.",
+              version="2.0.0", lifespan=lifespan)
+
+allowed = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:8000,http://127.0.0.1:8000").split(",")]
+app.add_middleware(CORSMiddleware, allow_origins=allowed, allow_methods=["GET", "POST"], allow_headers=["*"])
+
+
+def get_assistant(request: Request) -> Assistant:
+    return request.app.state.assistant
+
+
+# ---- endpoints ----------------------------------------------------------------
+@app.get("/health")
+async def health():
+    return {"status": "healthy"}
+
 
 @app.get("/status")
-async def get_status():
-    """
-    Health check endpoint.
-    Returns server status and knowledge base info.
-    """
+async def status(assistant: Assistant = Depends(get_assistant)):
+    """Used by the web page: shows what the assistant knows about."""
+    docs: dict[str, dict] = {}
+    for c in assistant.retriever.chunks:
+        docs.setdefault(c.doc_id, {"name": c.title, "url": c.url, "description": c.description})
+    if assistant.rates:
+        docs[RATES_ID] = {"name": RATES_TITLE, "url": "", "description": RATES_DESC}
     return {
         "status": "online",
-    "model": "llama-3.1-8b-instant",
-    "knowledge_sources": len(knowledge_base),
-        
-        
-        "sources": [
-            {"name": name, "url": data["url"]}
-            for name, data in knowledge_base.items()
-        ]
+        "model": assistant.llm.name if assistant.llm else "none (extractive mode)",
+        "vector_backend": assistant.retriever.store.backend,
+        "embedding_model": assistant.retriever.embedder.name,
+        "chunks": len(assistant.retriever.chunks),
+        "knowledge_sources": len(docs),
+        "sources": list(docs.values()),
     }
 
 
-@app.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest):
-    """
-    Main chat endpoint.
-    Accepts a user question + chat history, returns AI answer + sources.
-    """
-    if not request.question.strip():
+@app.post("/chat", response_model=ChatResponse, dependencies=[Depends(rate_limit)])
+async def chat(request: ChatRequest, assistant: Assistant = Depends(get_assistant)):
+    question = request.question.strip()
+    if not question:
         raise HTTPException(status_code=400, detail="Question cannot be empty")
-
-    # Build message history for Groq (multi-turn conversation)
-    messages = [{"role": "system", "content": build_system_prompt()}]
-
-    # Add previous chat history for context
-    for msg in request.chat_history[-6:]:  # Last 6 messages to stay within limits
-        if msg.get("role") in ["user", "assistant"]:
-            messages.append({"role": msg["role"], "content": msg["content"]})
-
-    # Add the current user question
-    messages.append({"role": "user", "content": request.question})
-
-    try:
-        # Call Groq API with Llama 3
-        response = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
-            messages=messages,
-            max_tokens=800,
-            temperature=0.7,
-        )
-
-        answer = response.choices[0].message.content
-
-        # Return the sources used (all pre-loaded sources are considered relevant)
-        sources = [
-            {"name": name, "url": data["url"], "description": data["description"]}
-            for name, data in knowledge_base.items()
-        ]
-
-        return ChatResponse(
-            answer=answer,
-            sources=sources,
-            model_used="llama-3.1-8b-instant (Groq)"
-        )
-
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Groq API error: {str(e)}")
+    history = [m.model_dump() for m in request.chat_history]
+    result = assistant.answer(question, history)
+    log.info("mode=%s sim=%.2f q=%r", result["mode"], result["top_similarity"], question[:80])
+    return result
 
 
-# ─────────────────────────────────────────────
-# Run server (for local development)
-# ─────────────────────────────────────────────
+@app.post("/search", dependencies=[Depends(rate_limit)])
+async def search(request: ChatRequest, assistant: Assistant = Depends(get_assistant)):
+    """Retrieval only, with scores. Useful to see why an answer was given."""
+    res = assistant.retriever.retrieve(request.question.strip(), k=assistant.top_k)
+    return {
+        "in_scope": res.in_scope,
+        "top_similarity": round(res.top_similarity, 3),
+        "hits": [{"id": h.chunk.id, "title": h.chunk.title, "section": h.chunk.section,
+                  "cosine": round(h.vector_score, 3), "bm25": round(h.bm25_score, 2),
+                  "text": h.chunk.text} for h in res.hits],
+    }
+
+
+# The web page is served from the same address, so no CORS problems and no second server.
+app.mount("/", StaticFiles(directory=ROOT / "frontend", html=True), name="frontend")
+
+
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("api:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("api:app", host="127.0.0.1", port=8000, reload=True)

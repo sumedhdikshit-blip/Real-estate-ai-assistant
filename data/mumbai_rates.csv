@@ -1,0 +1,136 @@
+id,locality,region,low,high,open_ended,source,as_of
+1,Worli,South & Central Mumbai,74900,95400,0,Unverified list given by the project owner (original source unknown),unknown
+2,Tardeo,South & Central Mumbai,77950,84000,0,Unverified list given by the project owner (original source unknown),unknown
+3,Malabar Hill,South & Central Mumbai,75000,120000,1,Unverified list given by the project owner (original source unknown),unknown
+4,Altamount Road,South & Central Mumbai,70000,115000,0,Unverified list given by the project owner (original source unknown),unknown
+5,Napean Sea Road,South & Central Mumbai,75000,120000,0,Unverified list given by the project owner (original source unknown),unknown
+6,Cuffe Parade,South & Central Mumbai,55000,110000,0,Unverified list given by the project owner (original source unknown),unknown
+7,Nariman Point,South & Central Mumbai,55000,110000,0,Unverified list given by the project owner (original source unknown),unknown
+8,Breach Candy,South & Central Mumbai,70000,105000,0,Unverified list given by the project owner (original source unknown),unknown
+9,Walkeshwar,South & Central Mumbai,65000,95000,0,Unverified list given by the project owner (original source unknown),unknown
+10,Pedder Road,South & Central Mumbai,68000,98000,0,Unverified list given by the project owner (original source unknown),unknown
+11,Prabhadevi,South & Central Mumbai,55000,76650,0,Unverified list given by the project owner (original source unknown),unknown
+12,Mahalaxmi,South & Central Mumbai,50000,64600,0,Unverified list given by the project owner (original source unknown),unknown
+13,Marine Lines,South & Central Mumbai,55000,74600,0,Unverified list given by the project owner (original source unknown),unknown
+14,Churchgate,South & Central Mumbai,50000,95000,0,Unverified list given by the project owner (original source unknown),unknown
+15,Girgaon,South & Central Mumbai,47000,85000,0,Unverified list given by the project owner (original source unknown),unknown
+16,Parel,South & Central Mumbai,34000,48000,0,Unverified list given by the project owner (original source unknown),unknown
+17,Lower Parel,South & Central Mumbai,32700,55000,0,Unverified list given by the project owner (original source unknown),unknown
+18,Dadar West,South & Central Mumbai,42000,58000,0,Unverified list given by the project owner (original source unknown),unknown
+19,Dadar East,South & Central Mumbai,34000,46000,0,Unverified list given by the project owner (original source unknown),unknown
+20,Matunga,South & Central Mumbai,38000,46000,0,Unverified list given by the project owner (original source unknown),unknown
+21,Mahim,South & Central Mumbai,36000,48000,0,Unverified list given by the project owner (original source unknown),unknown
+22,Sion,South & Central Mumbai,28000,43500,0,Unverified list given by the project owner (original source unknown),unknown
+23,Wadala,South & Central Mumbai,24000,43500,0,Unverified list given by the project owner (original source unknown),unknown
+24,Sewri,South & Central Mumbai,26000,42000,0,Unverified list given by the project owner (original source unknown),unknown
+25,Byculla,South & Central Mumbai,26000,38000,0,Unverified list given by the project owner (original source unknown),unknown
+26,Mazgaon,South & Central Mumbai,26000,36000,0,Unverified list given by the project owner (original source unknown),unknown
+27,Lalbaug,South & Central Mumbai,26000,35000,0,Unverified list given by the project owner (original source unknown),unknown
+28,Mumbai Central,South & Central Mumbai,31000,49000,0,Unverified list given by the project owner (original source unknown),unknown
+29,Fort,South & Central Mumbai,32000,48000,0,Unverified list given by the project owner (original source unknown),unknown
+30,Colaba,South & Central Mumbai,48000,80000,0,Unverified list given by the project owner (original source unknown),unknown
+31,Bandra West,Western Suburbs,61350,82700,0,Unverified list given by the project owner (original source unknown),unknown
+32,Pali Hill,Western Suburbs,77950,110000,1,Unverified list given by the project owner (original source unknown),unknown
+33,Bandra East / BKC,Western Suburbs,45000,56500,0,Unverified list given by the project owner (original source unknown),unknown
+34,Khar West,Western Suburbs,48000,68000,0,Unverified list given by the project owner (original source unknown),unknown
+35,Juhu,Western Suburbs,45000,70000,0,Unverified list given by the project owner (original source unknown),unknown
+36,Santacruz West,Western Suburbs,42000,58000,0,Unverified list given by the project owner (original source unknown),unknown
+37,Santacruz East / Kalina,Western Suburbs,28000,42000,0,Unverified list given by the project owner (original source unknown),unknown
+38,Vile Parle West,Western Suburbs,44900,50000,0,Unverified list given by the project owner (original source unknown),unknown
+39,Vile Parle East,Western Suburbs,38000,45000,0,Unverified list given by the project owner (original source unknown),unknown
+40,Andheri West,Western Suburbs,35000,42350,0,Unverified list given by the project owner (original source unknown),unknown
+41,Versova,Western Suburbs,36000,46000,0,Unverified list given by the project owner (original source unknown),unknown
+42,Lokhandwala Complex,Western Suburbs,38000,48000,0,Unverified list given by the project owner (original source unknown),unknown
+43,Andheri East,Western Suburbs,27000,32000,0,Unverified list given by the project owner (original source unknown),unknown
+44,Jogeshwari West,Western Suburbs,24000,30000,0,Unverified list given by the project owner (original source unknown),unknown
+45,Jogeshwari East,Western Suburbs,22000,28000,0,Unverified list given by the project owner (original source unknown),unknown
+46,Goregaon West,Western Suburbs,26100,34000,0,Unverified list given by the project owner (original source unknown),unknown
+47,Goregaon East,Western Suburbs,27000,35000,0,Unverified list given by the project owner (original source unknown),unknown
+48,Bangur Nagar,Western Suburbs,29000,31250,0,Unverified list given by the project owner (original source unknown),unknown
+49,Malad West,Western Suburbs,29000,31000,0,Unverified list given by the project owner (original source unknown),unknown
+50,Malad East,Western Suburbs,26000,30500,0,Unverified list given by the project owner (original source unknown),unknown
+51,Kandivali West,Western Suburbs,27600,30500,0,Unverified list given by the project owner (original source unknown),unknown
+52,Kandivali East,Western Suburbs,27000,31500,0,Unverified list given by the project owner (original source unknown),unknown
+53,Charkop,Western Suburbs,23400,27450,0,Unverified list given by the project owner (original source unknown),unknown
+54,Borivali West,Western Suburbs,28800,33600,0,Unverified list given by the project owner (original source unknown),unknown
+55,Borivali East,Western Suburbs,27500,34000,0,Unverified list given by the project owner (original source unknown),unknown
+56,Dahisar (East & West),Western Suburbs,16000,22000,0,Unverified list given by the project owner (original source unknown),unknown
+57,Powai,Central & Harbour Suburbs,24350,35000,1,Unverified list given by the project owner (original source unknown),unknown
+58,Chandivali,Central & Harbour Suburbs,23000,29000,0,Unverified list given by the project owner (original source unknown),unknown
+59,Chembur,Central & Harbour Suburbs,24000,33000,0,Unverified list given by the project owner (original source unknown),unknown
+60,Deonar,Central & Harbour Suburbs,21000,26000,0,Unverified list given by the project owner (original source unknown),unknown
+61,Govandi,Central & Harbour Suburbs,18500,21000,0,Unverified list given by the project owner (original source unknown),unknown
+62,Mankhurd,Central & Harbour Suburbs,17500,19500,0,Unverified list given by the project owner (original source unknown),unknown
+63,Tilak Nagar,Central & Harbour Suburbs,19000,23000,0,Unverified list given by the project owner (original source unknown),unknown
+64,Kurla (East & West),Central & Harbour Suburbs,19000,24000,0,Unverified list given by the project owner (original source unknown),unknown
+65,Ghatkopar East,Central & Harbour Suburbs,26250,31000,0,Unverified list given by the project owner (original source unknown),unknown
+66,Ghatkopar West,Central & Harbour Suburbs,24000,28500,0,Unverified list given by the project owner (original source unknown),unknown
+67,Vikhroli West,Central & Harbour Suburbs,23500,27000,0,Unverified list given by the project owner (original source unknown),unknown
+68,Vikhroli East,Central & Harbour Suburbs,23750,24550,0,Unverified list given by the project owner (original source unknown),unknown
+69,Pirojshanagar,Central & Harbour Suburbs,35000,41050,0,Unverified list given by the project owner (original source unknown),unknown
+70,Kanjurmarg (East & West),Central & Harbour Suburbs,21000,25500,0,Unverified list given by the project owner (original source unknown),unknown
+71,Bhandup West,Central & Harbour Suburbs,19500,23500,0,Unverified list given by the project owner (original source unknown),unknown
+72,Bhandup East,Central & Harbour Suburbs,18000,21500,0,Unverified list given by the project owner (original source unknown),unknown
+73,Nahur,Central & Harbour Suburbs,20000,24000,0,Unverified list given by the project owner (original source unknown),unknown
+74,Mulund West,Central & Harbour Suburbs,23100,28500,0,Unverified list given by the project owner (original source unknown),unknown
+75,Mulund East,Central & Harbour Suburbs,22000,26000,0,Unverified list given by the project owner (original source unknown),unknown
+76,Naupada (Thane),"Thane, Navi Mumbai and Peripheral MMR",21750,22000,0,Unverified list given by the project owner (original source unknown),unknown
+77,Majiwada (Thane),"Thane, Navi Mumbai and Peripheral MMR",19400,20450,0,Unverified list given by the project owner (original source unknown),unknown
+78,Kolshet Road (Thane),"Thane, Navi Mumbai and Peripheral MMR",16700,20200,0,Unverified list given by the project owner (original source unknown),unknown
+79,Pokhran Road 1 & 2,"Thane, Navi Mumbai and Peripheral MMR",18500,21500,0,Unverified list given by the project owner (original source unknown),unknown
+80,Manpada (Thane),"Thane, Navi Mumbai and Peripheral MMR",18000,22750,0,Unverified list given by the project owner (original source unknown),unknown
+81,Kasarvadavali,"Thane, Navi Mumbai and Peripheral MMR",13250,16000,0,Unverified list given by the project owner (original source unknown),unknown
+82,Thane East,"Thane, Navi Mumbai and Peripheral MMR",14000,19000,0,Unverified list given by the project owner (original source unknown),unknown
+83,Kalwa,"Thane, Navi Mumbai and Peripheral MMR",11500,14500,0,Unverified list given by the project owner (original source unknown),unknown
+84,Airoli,"Thane, Navi Mumbai and Peripheral MMR",16500,22200,0,Unverified list given by the project owner (original source unknown),unknown
+85,Ghansoli,"Thane, Navi Mumbai and Peripheral MMR",18000,27650,0,Unverified list given by the project owner (original source unknown),unknown
+86,Kopar Khairane,"Thane, Navi Mumbai and Peripheral MMR",17500,23850,0,Unverified list given by the project owner (original source unknown),unknown
+87,Vashi,"Thane, Navi Mumbai and Peripheral MMR",23300,33250,0,Unverified list given by the project owner (original source unknown),unknown
+88,Juinagar,"Thane, Navi Mumbai and Peripheral MMR",19000,27900,0,Unverified list given by the project owner (original source unknown),unknown
+89,Sanpada,"Thane, Navi Mumbai and Peripheral MMR",26000,34700,0,Unverified list given by the project owner (original source unknown),unknown
+90,Nerul,"Thane, Navi Mumbai and Peripheral MMR",22000,29450,0,Unverified list given by the project owner (original source unknown),unknown
+91,Seawoods,"Thane, Navi Mumbai and Peripheral MMR",25000,32850,0,Unverified list given by the project owner (original source unknown),unknown
+92,CBD Belapur,"Thane, Navi Mumbai and Peripheral MMR",21000,31500,0,Unverified list given by the project owner (original source unknown),unknown
+93,Kharghar,"Thane, Navi Mumbai and Peripheral MMR",11300,19000,0,Unverified list given by the project owner (original source unknown),unknown
+94,Kamothe,"Thane, Navi Mumbai and Peripheral MMR",11500,15500,0,Unverified list given by the project owner (original source unknown),unknown
+95,Ulwe,"Thane, Navi Mumbai and Peripheral MMR",10500,15850,0,Unverified list given by the project owner (original source unknown),unknown
+96,New Panvel,"Thane, Navi Mumbai and Peripheral MMR",9000,14150,0,Unverified list given by the project owner (original source unknown),unknown
+97,Taloja,"Thane, Navi Mumbai and Peripheral MMR",7500,9150,0,Unverified list given by the project owner (original source unknown),unknown
+98,Mira Road,"Thane, Navi Mumbai and Peripheral MMR",12000,14500,0,Unverified list given by the project owner (original source unknown),unknown
+99,Vasai / Virar,"Thane, Navi Mumbai and Peripheral MMR",7950,8860,0,Unverified list given by the project owner (original source unknown),unknown
+100,Dombivli / Badlapur,"Thane, Navi Mumbai and Peripheral MMR",5030,9530,0,Unverified list given by the project owner (original source unknown),unknown
+101,Gamdevi,South & Central Mumbai micro-markets,55000,85000,0,Unverified list given by the project owner (original source unknown),unknown
+102,Kemps Corner,South & Central Mumbai micro-markets,65000,92000,0,Unverified list given by the project owner (original source unknown),unknown
+103,Nana Chowk,South & Central Mumbai micro-markets,48000,72000,0,Unverified list given by the project owner (original source unknown),unknown
+104,Tardeo / Haji Ali,South & Central Mumbai micro-markets,68000,95000,0,Unverified list given by the project owner (original source unknown),unknown
+105,Agripada,South & Central Mumbai micro-markets,32000,45000,0,Unverified list given by the project owner (original source unknown),unknown
+106,Jacob Circle / Saat Rasta,South & Central Mumbai micro-markets,36000,54000,0,Unverified list given by the project owner (original source unknown),unknown
+107,Grant Road,South & Central Mumbai micro-markets,38000,62000,0,Unverified list given by the project owner (original source unknown),unknown
+108,Opera House / Charni Road,South & Central Mumbai micro-markets,48000,78000,0,Unverified list given by the project owner (original source unknown),unknown
+109,Kalbadevi,South & Central Mumbai micro-markets,30000,46000,0,Unverified list given by the project owner (original source unknown),unknown
+110,Masjid Bunder,South & Central Mumbai micro-markets,26000,38000,0,Unverified list given by the project owner (original source unknown),unknown
+111,Chinchpokli,South & Central Mumbai micro-markets,28000,40000,0,Unverified list given by the project owner (original source unknown),unknown
+112,Antop Hill,South & Central Mumbai micro-markets,22000,30000,0,Unverified list given by the project owner (original source unknown),unknown
+113,Carter Road (Bandra),Western Suburbs and extended Western line,72000,115000,1,Unverified list given by the project owner (original source unknown),unknown
+114,Mount Mary (Bandra),Western Suburbs and extended Western line,65000,98000,0,Unverified list given by the project owner (original source unknown),unknown
+115,Vakola (Santacruz East),Western Suburbs and extended Western line,27000,36000,0,Unverified list given by the project owner (original source unknown),unknown
+116,Chakala (Andheri East),Western Suburbs and extended Western line,25000,33000,0,Unverified list given by the project owner (original source unknown),unknown
+117,JB Nagar (Andheri East),Western Suburbs and extended Western line,26500,34000,0,Unverified list given by the project owner (original source unknown),unknown
+118,MIDC / SEEPZ Belt,Western Suburbs and extended Western line,23500,30500,0,Unverified list given by the project owner (original source unknown),unknown
+119,Amboli (Andheri West),Western Suburbs and extended Western line,28000,35000,0,Unverified list given by the project owner (original source unknown),unknown
+120,Oshiwara,Western Suburbs and extended Western line,31000,41000,0,Unverified list given by the project owner (original source unknown),unknown
+121,Four Bungalows / Seven Bungalows,Western Suburbs and extended Western line,34000,44000,0,Unverified list given by the project owner (original source unknown),unknown
+122,Marol (Andheri East),Western Suburbs and extended Western line,23000,30000,0,Unverified list given by the project owner (original source unknown),unknown
+123,Sakinaka,Western Suburbs and extended Western line,21000,27500,0,Unverified list given by the project owner (original source unknown),unknown
+124,Aarey Colony / Royal Palms,Western Suburbs and extended Western line,16500,23000,0,Unverified list given by the project owner (original source unknown),unknown
+125,Evershine Nagar (Malad West),Western Suburbs and extended Western line,28500,34500,0,Unverified list given by the project owner (original source unknown),unknown
+126,Thakur Village / Thakur Complex,Western Suburbs and extended Western line,27500,34000,0,Unverified list given by the project owner (original source unknown),unknown
+127,Hiranandani Gardens (Powai),Central and Harbour Suburbs (more areas),35000,62000,0,Unverified list given by the project owner (original source unknown),unknown
+128,Sindhi Society (Chembur),Central and Harbour Suburbs (more areas),29000,38000,0,Unverified list given by the project owner (original source unknown),unknown
+129,Shell Colony (Chembur),Central and Harbour Suburbs (more areas),23000,29500,0,Unverified list given by the project owner (original source unknown),unknown
+130,Chedda Nagar (Chembur),Central and Harbour Suburbs (more areas),24500,31000,0,Unverified list given by the project owner (original source unknown),unknown
+131,Anushakti Nagar,Central and Harbour Suburbs (more areas),19500,24500,0,Unverified list given by the project owner (original source unknown),unknown
+132,Pant Nagar (Ghatkopar East),Central and Harbour Suburbs (more areas),25500,32000,0,Unverified list given by the project owner (original source unknown),unknown
+133,Asalpha (Ghatkopar West),Central and Harbour Suburbs (more areas),20000,25000,0,Unverified list given by the project owner (original source unknown),unknown
+134,Vidyavihar (East & West),Central and Harbour Suburbs (more areas),24000,31000,0,Unverified list given by the project owner (original source unknown),unknown
+135,Chunabhatti,Central and Harbour Suburbs (more areas),21000,27500,0,Unverified list given by the project owner (original source unknown),unknown

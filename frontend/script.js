@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────
 // CONFIGURATION
 // ─────────────────────────────────────────────
-const API_BASE = "http://localhost:8000"; // Change to your server address if deployed
+const API_BASE = ""; // same address as the page; set e.g. "http://localhost:8000" if you host the page elsewhere
 
 // ─────────────────────────────────────────────
 // DOM REFERENCES
@@ -64,10 +64,17 @@ async function checkStatus() {
 function renderSourceList(sources) {
   sourceList.innerHTML = sources.map(src => `
     <li class="source-item">
-      <a href="${src.url}" target="_blank" rel="noopener">${src.name}</a>
-      <span class="src-desc">${src.description || src.url}</span>
+      ${src.url
+        ? `<a href="${escapeAttr(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.name)}</a>`
+        : `<span class="src-name">${escapeHtml(src.name)}</span>`}
+      <span class="src-desc">${escapeHtml(src.description || src.url || "")}</span>
     </li>
   `).join("");
+}
+
+/** Only allow http(s) links, so a bad URL can never run script */
+function escapeAttr(url) {
+  return /^https?:\/\//i.test(url) ? escapeHtml(url) : "#";
 }
 
 // ─────────────────────────────────────────────
@@ -114,7 +121,7 @@ async function sendMessage(text) {
     removeTypingIndicator(typingId);
 
     // Render AI response
-    appendAIMessage(data.answer, data.sources, data.model_used);
+    appendAIMessage(data.answer, data.sources, data.model_used, data.mode, data.disclaimer);
 
     // Add AI response to history
     chatHistory.push({ role: "assistant", content: data.answer });
@@ -153,30 +160,38 @@ function appendMessage(role, content) {
  * @param {Array}  sources - Array of source objects
  * @param {string} model - Model name string
  */
-function appendAIMessage(answer, sources, model) {
+function appendAIMessage(answer, sources, model, mode, disclaimer) {
   const row = document.createElement("div");
   row.className = "message-row ai";
 
-  // Format the answer: convert markdown-ish bold & bullets to HTML
+  // Format the answer: convert markdown-ish bold & bullets to HTML (text is escaped first)
   const formattedAnswer = formatAnswer(answer);
 
-  // Build sources HTML
+  // Sources: the passages the answer was built from. Cited ones [1], [2] are highlighted.
   const sourcesHtml = sources && sources.length ? `
     <div class="sources-section">
-      <div class="sources-label"><i class="ph-bold ph-books"></i> Sources</div>
+      <div class="sources-label"><i class="ph-bold ph-books"></i> Sources used</div>
       <div class="sources-chips">
-        ${sources.map(s => `
-          <a class="source-chip" href="${s.url}" target="_blank" rel="noopener">
-            <i class="ph-bold ph-link"></i>${s.name}
-          </a>
+        ${sources.map((s, i) => `
+          <span class="source-chip ${s.cited ? "cited" : ""}" title="${escapeHtml(s.snippet || "")}">
+            <b>${i + 1}</b> ${escapeHtml(s.name)}
+          </span>
         `).join("")}
       </div>
     </div>
   ` : "";
 
-  const modelBadge = model ? `
+  const notes = {
+    extractive: "The language model is off, so these are passages from the knowledge base.",
+    out_of_scope: "Outside my knowledge base, so no answer was generated."
+  };
+  const modeNote = notes[mode] ? `<div class="mode-note">${notes[mode]}</div>` : "";
+  const disclaimerHtml = disclaimer && mode === "llm"
+    ? `<div class="disclaimer">${escapeHtml(disclaimer)}</div>` : "";
+
+  const modelBadge = model && model !== "none" ? `
     <div class="model-badge">
-      <i class="ph-bold ph-cpu"></i> ${model}
+      <i class="ph-bold ph-cpu"></i> ${escapeHtml(model)}
     </div>
   ` : "";
 
@@ -186,7 +201,9 @@ function appendAIMessage(answer, sources, model) {
     </div>
     <div class="bubble ai">
       <div class="answer-text">${formattedAnswer}</div>
+      ${modeNote}
       ${sourcesHtml}
+      ${disclaimerHtml}
       ${modelBadge}
     </div>
   `;
@@ -288,7 +305,10 @@ function escapeHtml(text) {
  * Converts **bold**, bullet lists, and newlines.
  */
 function formatAnswer(text) {
-  return text
+  // Escape first: model output must never be able to inject HTML or scripts.
+  return escapeHtml(text)
+    // Citations like [1] → small superscript number
+    .replace(/\[(\d+)\]/g, '<sup class="cite">$1</sup>')
     // Bold: **text** → <strong>
     .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
     // Bullet points
