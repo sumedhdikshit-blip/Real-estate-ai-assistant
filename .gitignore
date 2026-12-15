@@ -4,3 +4,9 @@ __pycache__/
 .venv/
 .vscode/
 .idea/
+.pytest_cache/
+
+# generated: rebuilt by `python -m rag.ingest` (also built automatically on first start)
+index/
+# optional pages downloaded by `python -m rag.ingest --web`
+knowledge/web/

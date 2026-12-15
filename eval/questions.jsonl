@@ -1,0 +1,49 @@
+{"q": "Is a builder allowed to use the money I pay for some other project?", "docs": ["rera"]}
+{"q": "Who do I complain to if my flat possession is delayed?", "docs": ["rera"]}
+{"q": "How can I verify that a project is registered before booking?", "docs": ["rera"]}
+{"q": "For how long is the builder responsible for structural defects?", "docs": ["rera"]}
+{"q": "Why does the same flat look bigger in the brochure than in the agreement?", "docs": ["carpet_built_up_super_built_up"]}
+{"q": "What does loading mean in a flat's area?", "docs": ["carpet_built_up_super_built_up"]}
+{"q": "Which area should I use to compare the price per square foot of two flats?", "docs": ["carpet_built_up_super_built_up"]}
+{"q": "How much tax do I pay to the state when the flat is transferred to my name?", "docs": ["stamp_duty_registration"]}
+{"q": "Do women buyers get any concession on the duty?", "docs": ["stamp_duty_registration"]}
+{"q": "Is the registration fee different from stamp duty?", "docs": ["stamp_duty_registration"]}
+{"q": "What is the ready reckoner rate?", "docs": ["circle_rate"]}
+{"q": "What happens if I buy at a price lower than the government's minimum rate?", "docs": ["circle_rate"]}
+{"q": "Where can I look up the guidance value for my locality?", "docs": ["circle_rate"]}
+{"q": "How is the monthly instalment on a loan calculated?", "docs": ["home_loan_basics"]}
+{"q": "What percentage of the flat price will the bank finance?", "docs": ["home_loan_basics"]}
+{"q": "Can I repay my floating rate loan early without a penalty?", "docs": ["home_loan_basics"]}
+{"q": "Does a good credit score help me get cheaper interest?", "docs": ["home_loan_basics"]}
+{"q": "What is an encumbrance certificate?", "docs": ["documents_to_buy_flat"]}
+{"q": "Which papers will the bank want from me?", "docs": ["documents_to_buy_flat"]}
+{"q": "Does the buyer have to deduct any tax when purchasing an expensive property?", "docs": ["documents_to_buy_flat"]}
+{"q": "Is it safer to pay in stages or to pay most of the amount upfront?", "docs": ["under_construction_checklist"]}
+{"q": "Is GST charged on a ready-to-move flat?", "docs": ["under_construction_checklist"]}
+{"q": "What does pre-EMI mean?", "docs": ["under_construction_checklist"]}
+{"q": "What rent can I expect compared to the price of the property?", "docs": ["property_investment_basics"]}
+{"q": "After how long is a sale treated as long term for gains tax?", "docs": ["property_investment_basics"]}
+{"q": "How much of my salary should go towards loan instalments?", "docs": ["property_investment_basics", "home_loan_basics"]}
+{"q": "What does FSI mean?", "docs": ["property_terms_glossary"]}
+{"q": "What is the difference between freehold and leasehold?", "docs": ["property_terms_glossary"]}
+{"q": "What is a snag list?", "docs": ["property_terms_glossary"]}
+{"q": "What is mutation after buying a flat?", "docs": ["property_terms_glossary", "buying_process_steps"]}
+{"q": "What are the steps from booking to getting possession?", "docs": ["buying_process_steps"]}
+{"q": "Who needs to be present at the registrar's office?", "docs": ["buying_process_steps"]}
+{"q": "Do I need an OC for the flat?", "docs": ["property_terms_glossary", "documents_to_buy_flat"]}
+{"q": "Can the builder change the approved plan after I book?", "docs": ["rera"]}
+{"q": "What should I check when I get the keys?", "docs": ["under_construction_checklist", "property_terms_glossary"]}
+{"q": "Give me a recipe for butter chicken", "docs": [], "off_topic": true}
+{"q": "Who won the last cricket world cup?", "docs": [], "off_topic": true}
+{"q": "How do I fix a Python import error?", "docs": [], "off_topic": true}
+{"q": "What is the capital of France?", "docs": [], "off_topic": true}
+{"q": "Write a poem about the sea", "docs": [], "off_topic": true}
+{"q": "How do I train for a marathon?", "docs": [], "off_topic": true}
+{"q": "Which smartphone should I buy?", "docs": [], "off_topic": true}
+{"q": "What is the weather in Mumbai today?", "docs": [], "off_topic": true}
+{"q": "What is the per sq ft rate in Thane?", "docs": ["thane_price_snapshot"]}
+{"q": "How much does a flat cost per square foot on Ghodbunder Road?", "docs": ["thane_price_snapshot"]}
+{"q": "What are property prices like in Majiwada?", "docs": ["thane_price_snapshot"]}
+{"q": "How many flat sales were registered in Majiwada?", "docs": ["thane_price_snapshot"]}
+{"q": "What is the last flat sold in Thane?", "docs": ["thane_price_snapshot"]}
+{"q": "How much have Thane prices risen in the last three years?", "docs": ["thane_price_snapshot"]}

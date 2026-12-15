@@ -1,0 +1,76 @@
+from rag.assistant import Assistant
+from rag.costs import calc_chunk, emi, forward, max_agreement_value, money, parse_amount
+from rag.rates import Rates
+from tests.conftest import FakeLLM
+
+rates = Rates.load()
+
+
+def test_parse_amounts():
+    assert parse_amount("a 2 Cr flat") == 20_000_000
+    assert parse_amount("budget ₹1.5 crore") == 15_000_000
+    assert parse_amount("85 lakh") == 8_500_000
+    assert parse_amount("no money here") is None
+
+
+def test_money_format():
+    assert money(17_900_000) == "1.79 Cr" and money(6_500_000) == "65.00 L"
+
+
+def test_two_crore_ready_flat_in_mumbai():
+    f = forward(20_000_000, other_mmr=False, ready=True)
+    assert f["stamp_amt"] == 1_200_000 and f["reg"] == 30_000 and f["gst"] == 0
+    assert f["ltv"] == 75 and f["loan"] == 15_000_000
+    assert 129_000 < f["emi"] < 133_500  # about 1.30 lakh a month
+
+
+def test_under_construction_adds_five_percent_gst_and_thane_pays_more_stamp_duty():
+    f = forward(20_000_000, other_mmr=True, ready=False)
+    assert f["gst"] == 1_000_000 and f["stamp_amt"] == 1_400_000
+
+
+def test_affordable_flat_pays_one_percent_gst_and_small_registration_fee():
+    f = forward(4_000_000, other_mmr=False, ready=False)
+    assert f["gst"] == 40_000 and f["reg"] == 30_000
+    assert forward(2_500_000, False, True)["reg"] == 25_000  # 1% below 30 lakh
+
+
+def test_ltv_slabs():
+    assert forward(3_000_000, False, True)["ltv"] == 90
+    assert forward(8_000_000, False, True)["ltv"] == 80
+    assert forward(20_000_000, False, True)["ltv"] == 75
+
+
+def test_reverse_budget_never_exceeds_the_budget():
+    v = max_agreement_value(20_000_000, False, True, 0.015)
+    f = forward(v, False, True)
+    assert abs(v + f["stamp_amt"] + f["reg"] + v * 0.015 - 20_000_000) < 5
+    assert 1.8e7 < v < 1.9e7
+
+
+def test_emi_matches_a_known_value():
+    assert round(emi(10_000_000)) == 86_782
+
+
+def test_chunk_only_for_cost_questions():
+    assert calc_chunk("what is rera 2 cr", rates=rates) is None
+    assert calc_chunk("2 bhk in andheri", rates=rates) is None
+    assert calc_chunk("What will a 2 Cr flat actually cost me?", rates=rates) is not None
+
+
+def test_place_decides_the_stamp_duty():
+    assert "7%" in calc_chunk("cost of 1 cr flat in Kharghar", rates=rates).text.split("Place:")[1][:140]
+    assert "assumed" not in calc_chunk("cost of 1 cr flat in Worli", rates=rates).text
+    assert "assumed" in calc_chunk("cost of a 1 cr flat", rates=rates).text
+
+
+def test_budget_wording_uses_the_reverse_calculation():
+    text = calc_chunk("my all-in budget is 2 Cr", rates=rates).text
+    assert "largest agreement value" in text
+
+
+def test_assistant_uses_the_calculation(retriever):
+    llm = FakeLLM(reply="All-in about 2.4 Cr [1].")
+    result = Assistant(retriever, llm, rates=rates).answer("What will a 2 Cr flat actually cost me in Mumbai?")
+    assert result["sources"][0]["name"].startswith("Cost calculation (computed by code)")
+    assert "Stamp duty" in llm.calls[0][0]["content"]
