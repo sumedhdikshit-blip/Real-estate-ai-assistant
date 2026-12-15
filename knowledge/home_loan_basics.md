@@ -5,7 +5,7 @@ description: Loan amount limits, EMI formula, interest rate types, eligibility a
 # Home loan basics in India
 
 ## How much can you borrow
-Banks lend only a part of the property value, and you pay the rest as down payment. RBI loan-to-value limits allow up to 90% of the value for loans up to 30 lakh, up to 80% for loans from 30 to 75 lakh, and up to 75% for loans above 75 lakh. Confirm the current limits with your lender.
+Banks lend only a part of the property value, so the percentage of the flat price that the bank will finance (fund) is limited, and you pay the rest as down payment. RBI loan-to-value limits allow up to 90% of the value for loans up to 30 lakh, up to 80% for loans from 30 to 75 lakh, and up to 75% for loans above 75 lakh. Confirm the current limits with your lender.
 
 ## EMI formula
 EMI = P x r x (1 + r)^n / ((1 + r)^n - 1), where P is the loan amount, r is the monthly interest rate (annual rate divided by 12 and by 100) and n is the number of months. In the early years most of each EMI is interest, and later most of it is principal.

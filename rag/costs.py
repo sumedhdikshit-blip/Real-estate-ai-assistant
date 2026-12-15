@@ -148,7 +148,10 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     other = bool(other)
     stamp_label = f"{STAMP_OTHER_MMR if other else STAMP_MUMBAI:g}%"
     where = "Thane / Navi Mumbai / other MMR" if other else "Mumbai (BMC limits)"
-    reverse = any(w in low for w in REVERSE_WORDS)
+    # "all in cost of a 2 Cr flat" asks for the cost of a flat; "2 Cr all in" or "budget is 2 Cr" is a budget.
+    asks_cost = re.search(r"all in (cost|price|expense|amount|charges)", low) is not None
+    reverse = any(w in low for w in REVERSE_WORDS if w not in ("all in", "allin")) or (
+        any(w in low for w in ("all in", "allin")) and not asks_cost)
     lines = [f"Cost calculation done by code, not by the language model. Place: {where}"
              + (" (assumed, because none was named; Thane and Navi Mumbai use 7%)" if assumed else "")
              + f". Stamp duty {stamp_label} (1% less for a sole female buyer), registration "
