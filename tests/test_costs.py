@@ -95,3 +95,33 @@ def test_follow_up_uses_the_amount_from_the_rewritten_question(retriever):
     hist = [{"role": "user", "content": "EMI on 1 crore loan?"}, {"role": "assistant", "content": "86,782"}]
     result = Assistant(retriever, Rewriter(), rates=rates).answer("what about at 9% for 15 years?", hist)
     assert result["sources"][0]["name"].startswith("Cost calculation")
+
+
+def test_fair_price_check_compares_with_the_area_range():
+    text = calc_chunk("Broker quotes 2.5 Cr for 650 sq ft in Andheri West. Is that fair?", rates=rates).text
+    assert "38,462" in text
+    assert "inside the listed range" in text or "above the top" in text
+    assert "saleable" in text and "negotiate" in text
+
+
+def test_fair_price_above_range_is_flagged():
+    text = calc_chunk("Is 3 Cr for 500 sq ft in Dahisar a fair price?", rates=rates).text   # 60,000 vs 16,000-22,000
+    assert "above the top" in text
+
+
+def test_fair_price_without_a_known_area_asks_for_it():
+    assert "Ask which locality" in calc_chunk("is 1 Cr for 500 sq ft fair?", rates=rates).text
+
+
+def test_buy_vs_rent_is_computed_and_labelled():
+    text = calc_chunk("Should I rent or buy a 1.2 Cr flat in Thane if I stay only 4 years?", rates=rates).text
+    assert "Break-even" in text and "4 years" in text and "unverified" in text
+    assert "Loan still owed" in text
+
+
+def test_buy_vs_rent_break_even_rises_with_a_shorter_stay():
+    import re
+    def per_year(y):
+        t = calc_chunk(f"rent or buy a 1 Cr flat in Mumbai, stay {y} years", rates=rates).text
+        return float(re.search(r"or ([\d.]+)% a year", t).group(1))
+    assert per_year(3) > per_year(10)
