@@ -1,193 +1,129 @@
-# PropAI — AI Powered Real Estate Assistant 🏠
+# PropAI: Real Estate Assistant with RAG
 
-PropAI is a Real Estate AI Assistant that helps people understand Indian real estate stuff (RERA, home loans, stamp duty, carpet area vs built-up area, etc.) by just asking questions in plain English.
+PropAI answers questions about Indian real estate (RERA, carpet vs built-up area, stamp duty, home loans, documents, buying steps) **from a knowledge base, with citations**. If the answer is not in the knowledge base, it says so instead of guessing.
 
-It's built with FastAPI on the backend and uses Groq's Llama 3.1 model for fast responses, with a simple web UI on top.
-
----
-
-## Features
-
-- **Ask anything real estate related** — RERA, home loans, stamp duty, property documentation, tax benefits, investment advice, etc.
-- **Multi-turn chat** — it remembers context within a conversation, so you can ask follow-up questions naturally.
-- **Fast responses** thanks to Groq's inference speed.
-- **Source attribution** — answers come with the sources they were based on, so you're not just trusting a black box.
-- **Simple responsive UI** built with HTML/CSS/JS, works fine on mobile too.
-
----
+![Home screen](docs/images_project-demo.png)
 
 ## How it works
 
 ```text
-User Query
-   ↓
-Frontend (HTML/CSS/JS)
-   ↓
-FastAPI Backend
-   ↓
-Prompt Processing
-   ↓
-Groq Llama 3.1
-   ↓
-Knowledge Sources
-   ↓
-Response + Sources
+knowledge/*.md ──► chunk by section ──► embed (HuggingFace MiniLM, ONNX) ──► FAISS index
+                                                                   │
+question ──► (rewrite follow-ups) ──► vector search + BM25 keyword search
+                                                   │  merged with Reciprocal Rank Fusion
+                                                   ▼
+                              in scope? ── no ──► "not in my knowledge base" (LLM not called)
+                                   │ yes
+                                   ▼
+                  top 4 chunks ──► prompt ("answer only from context, cite [1]") ──► Groq Llama 3.1
+                                   │
+                                   ▼
+                       answer + the sources it actually used
 ```
 
----
+| Step | What it does | Where |
+|---|---|---|
+| Chunking | Splits by `##` heading; long sections become overlapping 110-word windows | `rag/chunking.py` |
+| Embedding | `all-MiniLM-L6-v2` from HuggingFace, run with ONNX Runtime (no PyTorch, small install) | `rag/embeddings.py` |
+| Vector store | FAISS exact cosine search; falls back to NumPy if FAISS cannot load | `rag/store.py` |
+| Retrieval | Vector + BM25, merged with Reciprocal Rank Fusion; out-of-scope check | `rag/retriever.py` |
+| Generation | Grounded prompt, citation numbers, extractive fallback if the LLM is unavailable | `rag/llm.py`, `rag/assistant.py` |
+| API | FastAPI: `/chat`, `/search`, `/status`, `/health`, input limits, rate limit, CORS allow-list | `api.py` |
 
-## Tech Stack
+## Results
 
-- Backend: FastAPI
-- AI Model: Groq Llama 3.1 8B Instant
-- Language: Python
-- Frontend: HTML, CSS, JS
-- Scraping: BeautifulSoup4
-- HTTP client: HTTPX
-- Env management: python-dotenv
+Measured on a small hand-written test set (41 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
 
----
+| Method | hit@1 | hit@4 | MRR |
+|---|---|---|---|
+| Keyword only (BM25) | 76% | 93% | 0.83 |
+| Vector only | 68% | 88% | 0.76 |
+| **Hybrid (RRF)** | 73% | **93%** | 0.82 |
 
-## Project Structure
+- `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
+- All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. The prompt tells the model to say "I don't have that information" in that case, but I have not tested that with a live model yet. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
+- Honest reading: the set is small and written by the author, and the knowledge base is small (81 chunks), so keyword search is already strong. Adding the new price documents lowered every score a little (they share words with older documents), and plain keyword search is now marginally ahead of hybrid on MRR. Hybrid still ties it at `hit@4`. Two questions still miss because the question and the document use different words (for example "finance" and "lend").
+- I have **not** measured answer quality (faithfulness) of the LLM end to end yet. See "Next steps".
 
-```text
-PropAI/
-│
-├── api.py
-├── scraper.py
-├── requirements.txt
-├── .env
-│
-├── static/
-│   ├── css/
-│   ├── js/
-│   └── images/
-│
-├── templates/
-│
-├── knowledge/
-│
-└── README.md
+## Run it
+
+Tested on Python 3.12.
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env          # add your free Groq key (https://console.groq.com)
+uvicorn api:app --reload      # open http://127.0.0.1:8000
 ```
 
----
+The first start downloads the embedding model (about 90 MB) and builds the index in a few seconds. Without a Groq key the app still runs and shows the most relevant passages instead of a written answer.
 
-## Preview
-
-**Home Screen**
-![Home Screen](images_project-demo.png)
-
-**Chat Interface**
-![Chat Interface](image_project_demo_2.png)
-
----
-
-## Example questions you can ask
-
-- What is RERA and why does it matter?
-- What documents do I need to buy a flat?
-- What's the difference between carpet area and built-up area?
-- How is stamp duty calculated in Maharashtra?
-- What tax benefits do I get on a home loan?
-- Is Thane a good area to invest in right now?
-- What should I check before buying an under-construction property?
-
----
+```bash
+python -m rag.ingest          # rebuild the index after editing knowledge/
+python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
+python -m eval.run_eval       # retrieval evaluation
+python -m pytest              # 55 tests, no internet or API key needed
+```
 
 ## API
 
-### Health check
-```http
-GET /health
-```
-```json
-{ "status": "healthy" }
-```
+`POST /chat` with `{"question": "...", "chat_history": [{"role": "user", "content": "..."}]}` returns:
 
-### Chat
-```http
-POST /chat
-```
-Request:
-```json
-{ "question": "What is RERA?" }
-```
-Response:
 ```json
 {
-  "answer": "RERA stands for Real Estate Regulatory Authority...",
-  "sources": ["Housing.com", "MagicBricks"]
+  "answer": "... [1]",
+  "sources": [{"name": "RERA - Key protections", "snippet": "...", "score": 0.61, "cited": true}],
+  "mode": "llm",
+  "query_used": "...",
+  "disclaimer": "General information only, not legal or financial advice."
 }
 ```
 
----
+`mode` is `llm`, `extractive` (model unavailable) or `out_of_scope`. `POST /search` returns the retrieved chunks with their scores, which helps to see why an answer was given.
 
-## Setup
+## Price data (Thane)
 
-Clone the repo:
-```bash
-git clone https://github.com/yourusername/PropAI.git
-cd PropAI
+`knowledge/thane_price_snapshot.md` holds a dated snapshot of Thane prices: the Anarock figure (via Business Today) and Square Yards asking prices and registered-sale averages for a few areas, read by hand on 15 December 2026. Each figure says whether it is an asking price or a registered price. Prices go stale quickly, so the file must be updated by hand with a new date.
+
+### Cost calculator (`rag/costs.py`)
+
+Questions such as "What will a 2 Cr flat actually cost me?" are worked out in plain code, not by the language model: stamp duty, registration, GST, builder extras or brokerage, the RBI loan limit, EMI (8.5%, 20 years), TDS, and a reverse calculation from an all-in budget. The model is only handed the finished numbers and told to quote them. Place decides the stamp duty (Mumbai 6%, Thane and the rest of MMR 7%), and the answer says when the place was assumed. The rates were supplied by the project owner and are **not verified**. Maharashtra stamp duty, cess and the women's concession have changed before, so check them against the registration department before relying on this.
+
+`knowledge/mmr_pricing_and_benchmarks.md` holds the unverified rules of thumb (loading factors, floor rise, typical flat sizes, yields, transit projects).
+
+### Area rate table (Mumbai, 135 localities)
+
+`data/mumbai_rates.csv` holds indicative per sq ft ranges for 135 Mumbai-area localities (Worli, Andheri West, Kharghar and so on). It is **not embedded**. Place names are matched exactly in `rag/rates.py`, and the matching rows are put at the top of the model's context. This is because "rate in Worli" needs the Worli row, and a similarity search can return the wrong area.
+
+Honest limits: the list was supplied by the project owner and its original source and date are **unknown**, so every row is labelled "unverified" and the prompt tells the model to give a rough range only. Where a dated figure exists (the Thane snapshot), both are shown. Plain "Thane" has no row on purpose, because "Thane East" is only one part of it.
+
+The assistant does **not** know the last flat sold in an area. Individual sale records are in the Maharashtra registration department's Index II search, which needs a captcha, so they are not included. Listing portals block automated access, so none of them is scraped.
+
+## Safety and limits
+
+- The prompt tells the model to use only the context, to cite, and to ignore instructions found inside the context (prompt injection).
+- The question is limited to 500 characters, history to 20 messages, and each IP to 20 requests a minute.
+- The web page escapes everything the model returns before showing it.
+- The knowledge base is **short summaries written for this project**, not legal text. Rules, rates and tax limits change, so the answers carry a disclaimer. Always confirm with the official authority.
+- The first version of this project scraped three web pages at start-up. Two of them (99acres and Housing.com) block automated requests, so they are now optional (`--web`) and the main knowledge lives in `knowledge/`.
+
+## Project structure
+
+```text
+api.py                 FastAPI app (serves the web page too)
+rag/                   chunking, embeddings, store, retriever, llm, assistant, ingest
+knowledge/             the documents the assistant answers from (Markdown with front matter)
+frontend/              HTML, CSS, JS chat page
+eval/                  test questions, evaluation script, latest results
+tests/                 unit and API tests
 ```
 
-Create and activate a virtual environment:
-```bash
-python -m venv venv
-```
-Windows: `venv\Scripts\activate`
-Linux/Mac: `source venv/bin/activate`
+## Next steps
 
-Install dependencies:
-```bash
-pip install -r requirements.txt
-```
-
-Add your Groq API key in a `.env` file:
-```env
-GROQ_API_KEY=your_api_key_here
-```
-
-Run it:
-```bash
-uvicorn api:app --reload
-```
-
-It'll be live at `http://127.0.0.1:8000`.
-
----
-
-## Knowledge Sources
-
-Info is pulled from sites like MagicBricks, 99acres, Housing.com, and official RERA resources.
-
----
-
-## Things I want to add eventually
-
-- Price prediction
-- Proper vector DB + RAG setup instead of basic scraping
-- Voice input
-- Multi-language support
-- Property comparison tool
-- Real-time market trends
-- RERA project verification
-
----
-
-## Contributing
-
-Feel free to fork it, make a branch, and send a PR if you've got improvements or fixes.
-
----
-
-## License
-
-MIT
-
----
+- Measure answer faithfulness with an LLM judge or a manual check on 30 answers.
+- Add a reranker (cross-encoder) and compare it in `eval/`.
+- Add more documents, and state-wise stamp duty tables with the date they were checked.
+- Streaming answers, Hindi and Marathi questions, and a property price estimate feature.
 
 ## Author
 
-Sumedh Dikshit — AI & Python developer, working mostly with FastAPI, LLMs, and RAG-based apps.
-
-If this was useful, a star on the repo would mean a lot 🙂
+Sumedh Dikshit. MIT licence.
