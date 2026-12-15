@@ -530,3 +530,12 @@ textarea#userInput::placeholder { color: var(--text-muted); }
 .mode-note { margin-top: 8px; font-size: 0.78rem; opacity: 0.75; font-style: italic; }
 .disclaimer { margin-top: 8px; font-size: 0.72rem; opacity: 0.6; }
 .src-name { font-weight: 500; }
+
+/* tables and headings inside answers */
+.bubble .table-wrap { overflow-x: auto; margin: 8px 0; }
+.bubble table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+.bubble th, .bubble td { border: 1px solid rgba(255,255,255,0.14); padding: 6px 9px; text-align: left; vertical-align: top; }
+.bubble th { background: rgba(255,255,255,0.06); font-weight: 600; }
+.bubble h4 { margin: 10px 0 4px; font-size: 0.95rem; }
+.bubble ol { padding-left: 1.3rem; margin: 6px 0; }
+.bubble p { margin: 6px 0; }

@@ -61,7 +61,7 @@ The first start downloads the embedding model (about 90 MB) and builds the index
 python -m rag.ingest          # rebuild the index after editing knowledge/
 python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
 python -m eval.run_eval       # retrieval evaluation
-python -m pytest              # 60 tests, no internet or API key needed
+python -m pytest              # 65 tests, no internet or API key needed
 ```
 
 ## API
@@ -87,6 +87,8 @@ python -m pytest              # 60 tests, no internet or API key needed
 ### Cost calculator (`rag/costs.py`)
 
 Questions such as "What will a 2 Cr flat actually cost me?" are worked out in plain code, not by the language model: stamp duty, registration, GST, builder extras or brokerage, the RBI loan limit, EMI (8.5%, 20 years by default; "EMI on 1 crore loan at 9% for 15 years" also works), TDS, and a reverse calculation from an all-in budget. The model is only handed the finished numbers and told to quote them. Place decides the stamp duty (Mumbai 6%, Thane and the rest of MMR 7%), and the answer says when the place was assumed. The rates were supplied by the project owner and are **not verified**. Maharashtra stamp duty, cess and the women's concession have changed before, so check them against the registration department before relying on this.
+
+The same module also does a **fair-price check** ("broker quotes 2.5 Cr for 650 sq ft in Andheri West, fair?": price per sq ft against the area's range, plus the carpet-rate if the quote is on saleable area) and a **buy-versus-rent** comparison (cash out, loan still owed, and the price rise needed to break even). The rental yield used there (3.5%) is an unverified default and is stated in every answer.
 
 `knowledge/mmr_pricing_and_benchmarks.md` holds the unverified rules of thumb (loading factors, floor rise, typical flat sizes, yields, transit projects).
 
