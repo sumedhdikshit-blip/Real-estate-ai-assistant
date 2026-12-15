@@ -32,17 +32,17 @@ question ──► (rewrite follow-ups) ──► vector search + BM25 keyword s
 
 ## Results
 
-Measured on a small hand-written test set (47 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
+Measured on a small hand-written test set (51 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
 
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
-| Keyword only (BM25) | 81% | 94% | 0.86 |
-| Vector only | 70% | 89% | 0.78 |
-| **Hybrid (RRF)** | 81% | **94%** | 0.87 |
+| Keyword only (BM25) | 82% | 92% | 0.87 |
+| Vector only | 69% | 84% | 0.75 |
+| **Hybrid (RRF)** | 80% | **90%** | 0.85 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
 - All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. With the live model (Groq, `openai/gpt-oss-20b`) it answers "I don't have that information" and shows no sources; without a key you would see passages. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
-- Honest reading: the set is small and written by the author, and the knowledge base is small (81 chunks), so keyword search is already strong. Hybrid and plain keyword search tie at `hit@4` on this small set; hybrid is a hair ahead on MRR. With 47 questions, differences of a point or two are noise. Two questions still miss because the question and the document use different words (for example "finance" and "lend").
+- Honest reading: the set is small and written by the author, and the knowledge base is small (92 chunks), so keyword search is already strong. On this small set plain keyword search is now slightly ahead of hybrid (92% vs 90% at `hit@4`); with 51 questions that is one or two questions, so it is mostly noise. Vector-only search is clearly weakest here, because the questions share many exact terms with the documents. I did not change the test questions to make hybrid look better. The questions that still miss are listed in `eval/results.md`; they are cases where the question and the document use different words.
 - I have **not** measured answer quality (faithfulness) of the LLM end to end yet. See "Next steps".
 
 ## Run it
