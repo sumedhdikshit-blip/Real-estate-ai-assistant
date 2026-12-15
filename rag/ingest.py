@@ -35,7 +35,7 @@ def load_chunks(folder: Path = KNOWLEDGE) -> list[Chunk]:
 
 
 def knowledge_hash(folder: Path = KNOWLEDGE) -> str:
-    h = hashlib.sha256(f"v2-{CHUNK_SIZE}-{CHUNK_OVERLAP}".encode())  # bump v2 when the chunking code changes
+    h = hashlib.sha256(f"v3-{CHUNK_SIZE}-{CHUNK_OVERLAP}".encode())  # bump the version when the chunking code changes
     for path in knowledge_files(folder):
         h.update(path.name.encode())
         h.update(path.read_bytes())

@@ -121,6 +121,10 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     if not amount or not any(w in low for w in INTENT_WORDS):
         return None
 
+    if re.search(r"\bemi\b", low) and "loan" in low or re.search(r"\bemi\b", low) and not any(
+            w in low for w in ("flat", "property", "home", "house")):
+        return _emi_chunk(amount, low)
+
     other = _looks_like_other_mmr(text, rates)
     assumed = other is None
     other = bool(other)
@@ -162,3 +166,22 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     return Chunk(id="calc#1", doc_id="calc", title="Cost calculation (computed by code)", section="All-in cost",
                  text="\n".join(lines), source="costs.py",
                  description="All-in cost, EMI and TDS worked out in code from owner-supplied rates")
+
+
+def _emi_chunk(loan: float, low: str) -> Chunk:
+    """The user asked about the EMI of a loan amount: treat the amount as the loan itself."""
+    rate_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)", low)
+    year_m = re.search(r"(\d+)\s*(?:years?|yrs?|y)\b", low)
+    rate = float(rate_m.group(1)) if rate_m else INTEREST
+    years = int(year_m.group(1)) if year_m else YEARS
+    e = emi(loan, rate, years)
+    total = e * years * 12
+    said = []
+    if not rate_m: said.append(f"interest {INTEREST}% assumed")
+    if not year_m: said.append(f"{YEARS} years assumed")
+    text = (f"EMI calculation done by code, not by the language model. Loan amount {money(loan)}, interest {rate:g}% a year, "
+            f"{years} years" + (f" ({'; '.join(said)})" if said else "") + f". EMI about {inr(round(e))} rupees a month. "
+            f"Total paid over the loan about {money(total)}, of which interest is about {money(total - loan)}. "
+            "The real rate depends on the bank and your credit profile: confirm with the lender.")
+    return Chunk(id="calc#2", doc_id="calc", title="Cost calculation (computed by code)", section="EMI",
+                 text=text, source="costs.py", description="EMI worked out in code")

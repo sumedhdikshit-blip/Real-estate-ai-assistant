@@ -32,17 +32,17 @@ question ──► (rewrite follow-ups) ──► vector search + BM25 keyword s
 
 ## Results
 
-Measured on a small hand-written test set (41 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
+Measured on a small hand-written test set (47 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
 
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
-| Keyword only (BM25) | 76% | 93% | 0.83 |
-| Vector only | 68% | 88% | 0.76 |
-| **Hybrid (RRF)** | 73% | **93%** | 0.82 |
+| Keyword only (BM25) | 81% | 94% | 0.86 |
+| Vector only | 70% | 89% | 0.78 |
+| **Hybrid (RRF)** | 81% | **94%** | 0.87 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
-- All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. The prompt tells the model to say "I don't have that information" in that case, but I have not tested that with a live model yet. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
-- Honest reading: the set is small and written by the author, and the knowledge base is small (81 chunks), so keyword search is already strong. Adding the new price documents lowered every score a little (they share words with older documents), and plain keyword search is now marginally ahead of hybrid on MRR. Hybrid still ties it at `hit@4`. Two questions still miss because the question and the document use different words (for example "finance" and "lend").
+- All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. With the live model (Groq, `openai/gpt-oss-20b`) it answers "I don't have that information" and shows no sources; without a key you would see passages. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
+- Honest reading: the set is small and written by the author, and the knowledge base is small (81 chunks), so keyword search is already strong. Hybrid and plain keyword search tie at `hit@4` on this small set; hybrid is a hair ahead on MRR. With 47 questions, differences of a point or two are noise. Two questions still miss because the question and the document use different words (for example "finance" and "lend").
 - I have **not** measured answer quality (faithfulness) of the LLM end to end yet. See "Next steps".
 
 ## Run it
@@ -61,7 +61,7 @@ The first start downloads the embedding model (about 90 MB) and builds the index
 python -m rag.ingest          # rebuild the index after editing knowledge/
 python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
 python -m eval.run_eval       # retrieval evaluation
-python -m pytest              # 55 tests, no internet or API key needed
+python -m pytest              # 60 tests, no internet or API key needed
 ```
 
 ## API
@@ -86,7 +86,7 @@ python -m pytest              # 55 tests, no internet or API key needed
 
 ### Cost calculator (`rag/costs.py`)
 
-Questions such as "What will a 2 Cr flat actually cost me?" are worked out in plain code, not by the language model: stamp duty, registration, GST, builder extras or brokerage, the RBI loan limit, EMI (8.5%, 20 years), TDS, and a reverse calculation from an all-in budget. The model is only handed the finished numbers and told to quote them. Place decides the stamp duty (Mumbai 6%, Thane and the rest of MMR 7%), and the answer says when the place was assumed. The rates were supplied by the project owner and are **not verified**. Maharashtra stamp duty, cess and the women's concession have changed before, so check them against the registration department before relying on this.
+Questions such as "What will a 2 Cr flat actually cost me?" are worked out in plain code, not by the language model: stamp duty, registration, GST, builder extras or brokerage, the RBI loan limit, EMI (8.5%, 20 years by default; "EMI on 1 crore loan at 9% for 15 years" also works), TDS, and a reverse calculation from an all-in budget. The model is only handed the finished numbers and told to quote them. Place decides the stamp duty (Mumbai 6%, Thane and the rest of MMR 7%), and the answer says when the place was assumed. The rates were supplied by the project owner and are **not verified**. Maharashtra stamp duty, cess and the women's concession have changed before, so check them against the registration department before relying on this.
 
 `knowledge/mmr_pricing_and_benchmarks.md` holds the unverified rules of thumb (loading factors, floor rise, typical flat sizes, yields, transit projects).
 
