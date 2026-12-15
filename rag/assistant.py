@@ -72,7 +72,7 @@ class Assistant:
         rate_chunks = ([calc] if calc else []) + rate_chunks
         if rate_chunks:
             rate_hits = [Hit(chunk=c, vector_score=1.0, bm25_score=0.0, fused_score=1.0) for c in rate_chunks]
-            related = [h for h in result.hits if h.vector_score >= 0.35][:2] if result.in_scope else []
+            related = [h for h in result.hits if h.vector_score >= 0.30][:3] if result.in_scope else []
             result.hits = rate_hits + related
             result.in_scope = True
 
