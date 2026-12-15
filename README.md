@@ -36,13 +36,13 @@ Measured on a small hand-written test set (51 on-topic and 8 off-topic questions
 
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
-| Keyword only (BM25) | 82% | 92% | 0.87 |
-| Vector only | 69% | 84% | 0.75 |
-| **Hybrid (RRF)** | 80% | **90%** | 0.85 |
+| Keyword only (BM25) | 86% | 96% | 0.91 |
+| Vector only | 71% | 88% | 0.78 |
+| **Hybrid (RRF)** | 84% | **96%** | 0.89 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
 - All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. With the live model (Groq, `openai/gpt-oss-20b`) it answers "I don't have that information" and shows no sources; without a key you would see passages. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
-- Honest reading: the set is small and written by the author, and the knowledge base is small (92 chunks), so keyword search is already strong. On this small set plain keyword search is now slightly ahead of hybrid (92% vs 90% at `hit@4`); with 51 questions that is one or two questions, so it is mostly noise. Vector-only search is clearly weakest here, because the questions share many exact terms with the documents. I did not change the test questions to make hybrid look better. The questions that still miss are listed in `eval/results.md`; they are cases where the question and the document use different words.
+- Honest reading: the set is small and written by the author, and the knowledge base is small (92 chunks), so keyword search is already strong. Hybrid and keyword search tie at `hit@4`; vector-only search is clearly weakest here, because the questions share many exact terms with the documents. **Caution:** after seeing two misses I reworded the matching knowledge passages (they used "lend" where people say "finance", and so on), which lifted hybrid from 90% to 96%. That is a real content fix, but it also means the set is no longer a blind test, so treat 96% as optimistic. I did not change the test questions. The questions that still miss are listed in `eval/results.md`; they are cases where the question and the document use different words.
 - I have **not** measured answer quality (faithfulness) of the LLM end to end yet. See "Next steps".
 
 ## Run it
@@ -79,6 +79,14 @@ python -m pytest              # 65 tests, no internet or API key needed
 ```
 
 `mode` is `llm`, `extractive` (model unavailable) or `out_of_scope`. `POST /search` returns the retrieved chunks with their scores, which helps to see why an answer was given.
+
+## End-to-end answer check
+
+`python -m eval.run_answers` (needs a Groq key) asks 13 questions through the whole pipeline (retrieval, calculator and the real model) and checks the answers for required and forbidden words, and that off-topic questions and a prompt-extraction attempt are refused. The last run passed all 13 after I fixed two things it found: "all-in cost of a 2 Cr flat" was wrongly treated as a budget, and two checks were too strict about number formats. These are keyword checks, so a pass does not prove an answer is good, and the model can vary from run to run. Results are written to `eval/answers_results.md`.
+
+## Deploying
+
+A `Dockerfile` and a GitHub Actions workflow (`.github/workflows/ci.yml`, runs the unit tests) are included. **Neither has been run yet**: Docker is not installed on the author's machine, and the workflow has not run on GitHub. Pass the key at run time (`-e GROQ_API_KEY=...`), never in the image.
 
 ## Price data (Thane)
 

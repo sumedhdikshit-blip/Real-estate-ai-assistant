@@ -125,3 +125,10 @@ def test_buy_vs_rent_break_even_rises_with_a_shorter_stay():
         t = calc_chunk(f"rent or buy a 1 Cr flat in Mumbai, stay {y} years", rates=rates).text
         return float(re.search(r"or ([\d.]+)% a year", t).group(1))
     assert per_year(3) > per_year(10)
+
+
+def test_all_in_cost_of_a_flat_is_a_forward_calculation_but_all_in_budget_is_reverse():
+    assert "largest agreement value" not in calc_chunk("What is the all-in cost of a 2 Cr ready flat in Mumbai?", rates=rates).text
+    assert "Ready flat with OC: stamp duty" in calc_chunk("What is the all-in cost of a 2 Cr ready flat in Mumbai?", rates=rates).text
+    assert "largest agreement value" in calc_chunk("2 Cr all in, what can I buy?", rates=rates).text
+    assert "largest agreement value" in calc_chunk("my budget is 2 Cr", rates=rates).text
