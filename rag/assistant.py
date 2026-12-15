@@ -34,7 +34,7 @@ class Assistant:
             query = self.llm.complete(
                 [{"role": "system", "content": REWRITE_PROMPT},
                  {"role": "user", "content": f"History:\n{transcript}\n\nLast message: {question}"}],
-                max_tokens=60, temperature=0.0).strip()
+                max_tokens=400, temperature=0.0).strip()
             return query if 0 < len(query) <= 300 else question
         except LLMError:
             return question
@@ -68,7 +68,7 @@ class Assistant:
 
         # Exact place-name matches (e.g. "Worli") come first, then the closest passages.
         rate_chunks = self.rates.chunks_for(question, query) if self.rates else []
-        calc = calc_chunk(question, rates=self.rates)  # only the user's own words: no money maths from guesses
+        calc = calc_chunk(question, query, rates=self.rates)  # question first, so its own amount wins
         rate_chunks = ([calc] if calc else []) + rate_chunks
         if rate_chunks:
             rate_hits = [Hit(chunk=c, vector_score=1.0, bm25_score=0.0, fused_score=1.0) for c in rate_chunks]
@@ -91,6 +91,10 @@ class Assistant:
         except LLMError:
             return {**base, "answer": self._extractive_answer(result.hits),
                     "sources": self._source_dicts(result.hits, set()), "mode": "extractive", "model_used": "none"}
+
+        if text.strip().lower().startswith("i don't have that information"):
+            # The model looked at the passages and found nothing relevant: do not show them as sources.
+            return {**base, "answer": text, "sources": [], "mode": "llm", "model_used": self.llm.name}
 
         cited = {int(n) for n in re.findall(r"\[(\d+)\]", text) if 1 <= int(n) <= len(result.hits)}
         return {**base, "answer": text, "sources": self._source_dicts(result.hits, cited),

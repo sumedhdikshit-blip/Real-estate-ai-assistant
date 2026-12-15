@@ -74,3 +74,24 @@ def test_assistant_uses_the_calculation(retriever):
     result = Assistant(retriever, llm, rates=rates).answer("What will a 2 Cr flat actually cost me in Mumbai?")
     assert result["sources"][0]["name"].startswith("Cost calculation (computed by code)")
     assert "Stamp duty" in llm.calls[0][0]["content"]
+
+
+def test_emi_question_treats_the_amount_as_the_loan():
+    text = calc_chunk("EMI on 1 crore loan?", rates=rates).text
+    assert "86,782" in text and "assumed" in text
+    text = calc_chunk("EMI for 50 lakh loan at 9% for 15 years", rates=rates).text
+    assert "9%" in text and "15 years" in text and "assumed" not in text
+
+
+def test_emi_for_a_flat_price_still_gives_the_full_cost():
+    assert "Ready flat" in calc_chunk("what will the emi be on a 2 Cr flat", rates=rates).text
+
+
+def test_follow_up_uses_the_amount_from_the_rewritten_question(retriever):
+    class Rewriter(FakeLLM):
+        def complete(self, messages, **kw):
+            self.calls.append(messages)
+            return "EMI for a 1 crore loan at 9% for 15 years" if "Last message" in messages[-1]["content"] else "ok"
+    hist = [{"role": "user", "content": "EMI on 1 crore loan?"}, {"role": "assistant", "content": "86,782"}]
+    result = Assistant(retriever, Rewriter(), rates=rates).answer("what about at 9% for 15 years?", hist)
+    assert result["sources"][0]["name"].startswith("Cost calculation")

@@ -50,3 +50,9 @@ def test_follow_up_is_rewritten_before_searching(make_assistant):
         {"role": "user", "content": "tell me about escrow"},
         {"role": "assistant", "content": "It is an account."}])
     assert result["query_used"] == "separate escrow account for buyer money"
+
+
+def test_when_the_model_finds_nothing_no_sources_are_shown(make_assistant):
+    llm = FakeLLM(reply="I don't have that information in my knowledge base.")
+    result = make_assistant(llm).answer("separate escrow account for buyer money")
+    assert result["sources"] == [] and result["mode"] == "llm"

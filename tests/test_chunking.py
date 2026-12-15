@@ -49,3 +49,11 @@ def test_split_sections_text_before_first_heading():
 
 def test_tokenize_drops_common_words():
     assert tokenize("What is the RERA?") == ["rera"]
+
+
+def test_long_bullet_lists_keep_their_line_breaks():
+    from rag.chunking import chunk_document
+    bullets = "\n".join(f"- item {i} " + "word " * 12 for i in range(20))
+    chunks = chunk_document("d", f"# T\n## S\n{bullets}\n", "d.md")
+    assert len(chunks) > 1
+    assert all(c.text.count("\n") >= 1 and c.text.startswith("- ") for c in chunks)

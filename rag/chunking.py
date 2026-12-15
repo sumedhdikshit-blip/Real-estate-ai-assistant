@@ -75,6 +75,22 @@ def windows(words: list[str], size: int, overlap: int) -> list[list[str]]:
     return out
 
 
+def line_pieces(text: str, size: int) -> list[str]:
+    """For long bullet lists: group whole lines up to `size` words, repeating the last line
+    at the start of the next piece, so no bullet is cut and the line breaks survive."""
+    pieces, current, count = [], [], 0
+    for line in text.splitlines():
+        n = len(line.split())
+        if current and count + n > size:
+            pieces.append("\n".join(current))
+            current, count = current[-1:], len(current[-1].split())
+        current.append(line)
+        count += n
+    if current:
+        pieces.append("\n".join(current))
+    return pieces
+
+
 def chunk_document(doc_id: str, raw: str, source: str, size: int = 110, overlap: int = 25) -> list[Chunk]:
     meta, body = parse_front_matter(raw)
     title, sections = split_sections(body)
@@ -86,7 +102,12 @@ def chunk_document(doc_id: str, raw: str, source: str, size: int = 110, overlap:
             continue
         # A short section stays exactly as written (bullets and line breaks kept).
         # A long one is cut into overlapping windows of words.
-        pieces = [text.strip()] if len(words) <= size else [" ".join(w) for w in windows(words, size, overlap)]
+        if len(words) <= size:
+            pieces = [text.strip()]
+        elif sum(1 for l in text.splitlines() if l.lstrip().startswith("-")) >= 3:
+            pieces = line_pieces(text.strip(), size)
+        else:
+            pieces = [" ".join(w) for w in windows(words, size, overlap)]
         for piece in pieces:
             chunks.append(Chunk(
                 id=f"{doc_id}#{len(chunks)}",
