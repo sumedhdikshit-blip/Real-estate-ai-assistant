@@ -58,13 +58,13 @@ question ──► (rewrite follow-ups) ──► vector search + BM25 keyword s
 
 ## Results
 
-Measured on a small hand-written test set (70 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
+Measured on a small hand-written test set (72 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
 
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
-| Keyword only (BM25) | 79% | 93% | 0.84 |
-| Vector only | 71% | 88% | 0.78 |
-| **Hybrid (RRF)** | 80% | **97%** | 0.88 |
+| Keyword only (BM25) | 78% | 93% | 0.84 |
+| Vector only | 67% | 89% | 0.76 |
+| **Hybrid (RRF)** | 81% | **97%** | 0.88 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
 - All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. With the live model (Groq, `openai/gpt-oss-20b`) it answers "I don't have that information" and shows no sources; without a key you would see passages. The refusal rule was tuned on this same set, so treat these numbers as optimistic.

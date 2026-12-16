@@ -1,11 +1,11 @@
 {
- "fingerprint": "d1345c3076ce254d",
+ "fingerprint": "726bccd18f989111",
  "answers": {
   "what is rera and why is it important?": {
    "query_used": "What is RERA and why is it important?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.649,
-   "answer": "- **RERA** stands for **Real Estate (Regulation and Development) Act, 2016**. It is a law enacted to protect home‑buyers and bring transparency to the real‑estate sector[1].  \n- Each state has its own Real Estate Regulatory Authority that registers projects, monitors compliance, and handles buyer complaints[1].  \n- In Maharashtra the authority is called **MahaRERA**[1].  \n\n**Why it matters to you**\n\n- Projects registered with RERA must disclose details such as carpet area, approvals, promised possession dates, and any pending complaints[3].  \n- If a developer delays possession, has defects, or you need a refund, you can file an online complaint with the state RERA authority[2].  \n\n*Tip:* Always verify a project's RERA registration number on the state RERA website before booking[3].  \n\n*(Remember to confirm the latest rules with the official RERA portal for any important decisions.)*",
+   "answer": "- **RERA** stands for the **Real Estate (Regulation and Development) Act, 2016**. It is a law enacted in 2016 to protect homebuyers and bring transparency to the real‑estate sector in India.  \n- Each state has its own Real Estate Regulatory Authority that registers projects and handles buyer complaints. In Maharashtra, this authority is called **MahaRERA**[1].  \n- **Why it matters:**  \n  - Projects must be registered, so buyers can verify approvals and completion dates.  \n  - The authority records complaints about delays, refunds, or defects, giving buyers a formal channel for redress[2].  \n  - It ensures developers disclose key details (carpet area, possession date, etc.) and follow promised timelines[3].  \n\n*Always check a project's RERA registration number on the state RERA website before booking.*",
    "sources": [
     {
      "name": "RERA (Real Estate (Regulation and Development) Act, 2016) - What RERA is",
@@ -47,7 +47,7 @@
    "query_used": "What documents are needed to buy a flat in India?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.726,
-   "answer": "**Documents you'll need to provide (to the bank) when buying a flat**\n\n- Identity proof (Aadhaar, passport, etc.) and address proof  \n- PAN card  \n- Income proof – recent salary slips, Form 16, income‑tax returns, bank statements  \n- Passport‑size photographs  \n- Property‑related documents (title/sale deed, chain of earlier deeds) – [1]  \n\n**Documents you should verify (before finalising the purchase)**  \n\n| Category | Typical documents |\n|----------|-------------------|\n| Ownership | Title deed / sale deed, chain of earlier deeds (for resale) |\n| Liens / charges | Encumbrance certificate (shows no loans or legal dues) |\n| Approvals | Approved building plan, commencement certificate |\n| Completion | Occupancy Certificate (OC) – confirms building is fit to live in |\n| New projects | RERA registration number |\n| Society‑related (resale) | Society NOC, share certificate, no‑dues letter for maintenance |\n| Payments & taxes | Latest property‑tax receipt, electricity/water bills |\n|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |",
+   "answer": "**Documents you'll need to provide to the bank**\n\n- Identity proof (Aadhaar, passport, etc.) and address proof  \n- PAN card  \n- Income proof: recent salary slips, Form 16, income‑tax returns, bank statements  \n- Passport‑size photographs  \n- Property‑related documents (title/sale deed, encumbrance certificate, approved building plan, commencement certificate, OC, RERA registration for new projects, society NOC & share certificate for resale)  \n- Latest property‑tax receipt and utility bills (electricity/water)  \n\n*(All items are taken from the “Documents needed to buy a flat” passages [1] and [2].)*  \n\n**Tax note** – If the purchase price is ₹50 lakh or more and the seller is a resident, you'll generally have to deduct 1 % TDS and deposit it with the government. Confirm the current rule before paying [3].  \n\n*Remember to verify the latest requirements with your bank or a qualified professional before finalising the purchase.*",
    "sources": [
     {
      "name": "Documents needed to buy a flat - Documents the bank asks for",
@@ -63,7 +63,7 @@
      "description": "Property documents to check before buying and documents the bank asks for",
      "snippet": "- Title deed or sale deed, and the chain of earlier deeds for a resale flat.\n- Encumbrance certificate, which shows that there are no loans or legal dues on the property.\n- Approved building plan and commencement certifi...",
      "score": 0.664,
-     "cited": false
+     "cited": true
     },
     {
      "name": "Documents needed to buy a flat - Tax at purchase",
@@ -71,7 +71,7 @@
      "description": "Property documents to check before buying and documents the bank asks for",
      "snippet": "When a buyer purchases a property of 50 lakh or more from a resident seller, the buyer generally has to deduct 1% TDS and deposit it with the government. Confirm the current rule before paying.",
      "score": 0.506,
-     "cited": false
+     "cited": true
     },
     {
      "name": "NRI buyers, TDS on property and loan limits - Can an NRI buy a flat in India",
@@ -89,7 +89,7 @@
    "query_used": "Explain stamp duty and how it is calculated.",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.663,
-   "answer": "**Stamp duty – what it is**  \n- A tax paid to the state government when a property's ownership is transferred. It is a state subject, so each state sets its own rate and the rates can change over time[1].  \n\n**How stamp duty is calculated**  \n- It is a **percentage of the property value**.  \n- The value used is usually the **higher of**:  \n  1. The **agreement (sale) value**, and  \n  2. The **government's circle rate** (called the “ready‑reckoner rate” in Maharashtra)[2].  \n- Across Indian states the rate typically falls **between about 4 % and 8 %** of that value, though some states may give concessions (e.g., to women buyers) or add local body taxes/metro cess[2].  \n\n**Who pays and when**  \n- The **buyer** normally pays both stamp duty and the registration fee at the time the agreement or sale deed is registered[3].  \n\n**Budget tip**  \n- Add stamp duty (and registration fee) on top of the flat price; for under‑construction homes also include GST and any brokerage[4].  \n\n*Note: Rates vary by state and may be updated, so always check the latest figures on the relevant state registration department's website before finalising a purchase.*",
+   "answer": "- **What stamp duty is** – a tax paid to the state government when a property's ownership is transferred [1].  \n- **How it is calculated** – it is a **percentage of the property value**. The value taken is usually the higher of:  \n  1. the agreement (sale) price, or  \n  2. the government's circle (ready‑reckoner) rate for that location [2].  \n- The percentage varies by state, typically **about 4 % to 8 %** of that value, with possible concessions for women buyers or additional local‑body/metro cess in some states [2].  \n- **Who pays** – the buyer normally pays stamp duty (and registration fee) at the time of registering the agreement or sale deed [3].  \n\n*Tip:* Add stamp duty (plus registration fee) on top of the flat price when budgeting; for under‑construction projects also consider GST and any brokerage [4].  \n\n*Note:* Rates can change, so always verify the current percentage on your state's registration department website.",
    "sources": [
     {
      "name": "Stamp duty and registration charges - What stamp duty is",
@@ -131,7 +131,7 @@
    "query_used": "What is the difference between carpet area, built-up area, and super built-up area?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.837,
-   "answer": "- **Carpet area** – The usable floor space inside your flat, excluding walls, balconies, and common areas.  \n- **Built‑up area** – Carpet area **plus** the thickness of internal walls and any private balcony/terrace. It is usually **10 %–20 %** larger than the carpet area[2].  \n- **Super built‑up (saleable) area** – Built‑up area **plus** your proportionate share of common parts of the building (lobby, stairs, lifts, corridors, clubhouse). The extra portion over carpet area is called **loading**, typically **20 %–40 %** of the carpet area[1].  \n\n*Why it matters*: RERA mandates that flats be sold on carpet area, so price comparisons should be done on a per‑sq ft carpet‑area basis, even though developers often quote the larger super built‑up figure[4].  \n\n*(Remember to verify the exact loading percentage for any specific project, as it can vary.)*",
+   "answer": "- **Carpet area** – The usable floor space inside your flat, measured on the interior walls. It excludes walls, balconies, and any common areas.  \n\n- **Built‑up area** – Carpet area **plus** the thickness of internal walls and any private balcony or terrace that belongs only to your flat. It is typically **10 %–20 %** larger than the carpet area[2].  \n\n- **Super built‑up (saleable) area** – Built‑up area **plus** your share of common parts of the building such as lobby, staircase, lifts, corridors, and clubhouse. The extra portion is called **loading**, usually **20 %–40 %** of the carpet area[1].  \n\n- **Why it matters** – RERA requires sales agreements to state the carpet area, but developers often quote the larger super built‑up area because the number looks bigger. Always compare price per sq ft on the carpet area for a true cost comparison[4].  \n\n*(All figures are from the provided passages; confirm any specific project's loading percentages with the builder.)*",
    "sources": [
     {
      "name": "Carpet area, built-up area and super built-up area - Super built-up area",
@@ -173,7 +173,7 @@
    "query_used": "How do home loans work in India?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.746,
-   "answer": "**How home loans work in India – key points**\n\n- **Eligibility factors**  \n  - Income, age, credit score, existing EMIs and the legal status of the property are checked by lenders.  \n  - A credit score of ≈ 750 or higher usually secures better rates.  \n  - Lenders prefer total EMIs to be about 40‑50 % of your monthly income[2].  \n\n- **Interest‑rate types**  \n  - **Fixed rate** – stays the same for a set period.  \n  - **Floating rate** – linked to an external benchmark (e.g., repo rate); EMI or tenure changes when the benchmark moves. Most home loans are floating[3].  \n\n- **Loan‑to‑value (LTV) limits** (how much of the property price the bank can fund)  \n  - Up to 90 % for loans ≤ 30 lakh.  \n  - Up to 80 % for loans between 30 lakh – 75 lakh.  \n  - Up to 75 % for loans > 75 lakh.  \n  - You must provide the remaining amount as down‑payment[4].  \n\n- **Other costs**  \n  - Processing fees, legal and valuation charges, and insurance are additional to interest.  \n  - Under RBI rules, banks cannot levy a pre‑payment penalty on floating‑rate loans for individuals[1].  \n\n**Next steps**  \n- Check your credit score and calculate the EMI share of your income.  \n- Decide whether you prefer a fixed or floating rate.  \n- Confirm the exact LTV limits and any other fees with your chosen lender, as they can vary.  \n\n*(Remember to verify the latest RBI guidelines and lender policies before finalising any loan.)*",
+   "answer": "**How home loans work in India – key points**\n\n- **Eligibility factors** – Lenders check your income, age, credit score (≈750 + gets better rates), existing EMIs and the legal status of the property. They usually want total EMIs to stay within 40‑50 % of your monthly income[2].  \n- **Loan‑to‑value (LTV) limits** – RBI rules cap how much of the property price a bank can fund:  \n  - Up to 30 lakh → max 90 % financing  \n  - 30‑75 lakh → max 80 % financing  \n  - Above 75 lakh → max 75 % financing[4].  \n  You pay the balance as a down‑payment.  \n- **Interest‑rate types** –  \n  - *Floating* (most common): rate moves with a benchmark (e.g., repo rate), so EMI and tenure can change.  \n  - *Fixed*: rate stays the same for a set period[3].  \n- **Other costs** – Besides interest, you'll pay processing fees, legal and valuation charges, and insurance. Banks cannot levy a pre‑payment penalty on floating‑rate loans for individuals[1].  \n\n*Reminder:* LTV limits and other terms can change; confirm the latest details with your lender before finalising a loan.",
    "sources": [
     {
      "name": "Home loan basics in India - Other costs",
@@ -215,7 +215,7 @@
    "query_used": "What is the circle rate in real estate?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.626,
-   "answer": "- The **circle rate** (also called the ready‑reckoner rate) is the minimum value per square metre or square foot that the state government sets for a property in a particular locality.  \n- It is used as the base to calculate stamp duty when a property is transferred.  \n- In Maharashtra it is known as the **ready‑reckoner rate**; in Delhi and many other states it is called the **circle rate**, and in Karnataka it is referred to as the **guidance value**.[1]",
+   "answer": "- The **circle rate** (also called the *ready reckoner rate*) is the minimum value per square metre or square foot that the state government sets for a property in a particular locality.  \n- It is used as the base for calculating stamp duty when a property is transferred.  \n\n[1]",
    "sources": [
     {
      "name": "Circle rate (ready reckoner rate) - What it is",
@@ -257,7 +257,7 @@
    "query_used": "What will a 2 Cr flat actually cost me in Thane?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.501,
-   "answer": "Based on the provided context, here is the cost breakdown for a **2 Crore** flat in Thane:\n\n**Ready-to-Move Flat (with Occupation Certificate)**\n*   **Stamp Duty:** 14.00 Lakh [1]\n*   **Registration:** 30,000 Rupees [1]\n*   **GST:** 0 [1]\n*   **Brokerage (if resale):** 2.00 Lakh to 4.00 Lakh [1]\n*   **Total All-in Cost:** Approximately **2.16 Cr to 2.18 Cr** [1]\n\n**Under-Construction Flat**\n*   **Stamp Duty:** 14.00 Lakh [1]\n*   **Registration:** 30,000 Rupees [1]\n*   **GST:** 10.00 Lakh [1]\n*   **Builder Extras:** 8.00 Lakh to 25.00 Lakh [1]\n*   **Total All-in Cost:** Approximately **2.32 Cr to 2.49 Cr** [1]\n\n**Key Notes:**\n*   **TDS:** You must deduct 1% TDS (approx. 2.00 Lakh) from the seller's payment and pay it to the tax department; it is not an extra cost on top of the price [1].\n*   **Loan:** A typical loan covers 75% of the value (approx. 1.50 Cr), leaving you with an upfront requirement of about 66.30 L to 68.30 L for a ready flat [1].\n*   **Verification:** These figures are supplied by the project owner and are not independently verified. Rules change, so please confirm final figures with a registered property lawyer or Chartered Accountant [1].",
+   "answer": "**All‑in cost for a ₹2 crore flat in Thane (per the code‑calculated figures)**  \n\n| Type of flat | Stamp duty (≈7 % + female discount) | Registration | GST* | Builder extras** | Approx. total cost |\n|--------------|-----------------------------------|--------------|------|------------------|--------------------|\n| Ready flat with Occupation Certificate (OC) | ₹14 lakh | ₹30,000 | 0 % (₹0) | – (no extra) | **₹2.16 cr – ₹2.18 cr** |\n| Under‑construction flat (no OC) | ₹14 lakh | ₹30,000 | 5 % (≈₹10 lakh) | ₹8 lakh – ₹25 lakh (parking, clubhouse, society, advance maintenance) | **₹2.32 cr – ₹2.49 cr** |\n\n\\* GST is 5 % on under‑construction flats (1 % if price ≤ ₹45 lakh); 0 % on ready flats with OC.  \n\\** Builder extras are optional and can vary widely.\n\n**Other points to note**\n\n- The buyer must **deduct 1 % TDS (≈₹2 lakh)** from the seller's payment because the value exceeds ₹50 lakh; this amount is paid to the tax department, not added to the buyer's out‑of‑pocket cost.  \n- Loan eligibility is about 75 % of the agreement value (≈₹1.5 cr) with an EMI of roughly ₹1,30,000 per month at 8.5 % for 20 years (per the same calculation).  \n- Up‑front cash needed for a ready flat is about **₹66.3 lakh – ₹68.3 lakh** (including stamp, registration, and down‑payment).  \n\n**What to confirm**\n\n- Whether the flat you are looking at has an OC (ready) or is under‑construction.  \n- Exact builder‑extra charges, as they can change the upper end of the range.  \n\n*These figures come from the code‑computed cost table and are not independently verified; please confirm the final amounts with a property lawyer or chartered accountant.*",
    "sources": [
     {
      "name": "Cost calculation (computed by code) - All-in cost",
@@ -265,7 +265,7 @@
      "description": "All-in cost, EMI and TDS worked out in code from owner-supplied rates",
      "snippet": "Cost calculation done by code, not by the language model. Place: Thane / Navi Mumbai / other MMR. Stamp duty 7% (1% less for a sole female buyer), registration 1% up to 30 lakh else 30,000 rupees, GST 5% on under-constru...",
      "score": 1.0,
-     "cited": true
+     "cited": false
     },
     {
      "name": "Kalyan and Dombivli price per sq ft snapshot (2026) - Summary",
@@ -293,13 +293,13 @@
     }
    ],
    "mode": "llm",
-   "model_used": "qwen/qwen3.8-27b"
+   "model_used": "openai/gpt-oss-120b"
   },
   "what is the rate per sq ft in worli?": {
    "query_used": "What is the rate per sq ft in Worli?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.61,
-   "answer": "Here are the indicative rates for Worli based on the available data:\n\n*   **Unverified range:** Approximately ₹74,900 to ₹95,400 per sq ft [1]. This figure comes from an unverified list with no known source or date, so it should be used only as a rough guide.\n*   **Dated range:** Approximately ₹45,000 to ₹70,000 per sq ft [2]. This figure is from Houssed and is part of a 2026 snapshot.\n\nPlease note that these figures vary significantly between sources. For an accurate current price, you should confirm with local real estate agents or official records, as rates change frequently.",
+   "answer": "- **Indicative (unverified) range:** ₹74,900 – ₹95,400 per sq ft [1] *(unverified)*  \n- **Verified recent listings:**  \n  - Square Yards average for Mumbai South: ≈ ₹46,300 per sq ft (covers Worli) [2]  \n  - Houssed range for Worli: ₹45,000 – ₹70,000 per sq ft [2]  \n\nSo, the current quoted rates for Worli lie roughly between **₹45,000 and ₹95,400 per sq ft**, with the higher end coming from an unverified source.  \n\n*Please confirm the latest figures with the listing agents or official portals before making any decision.*",
    "sources": [
     {
      "name": "Indicative Mumbai area rates (unverified list) - Worli",
@@ -335,13 +335,13 @@
     }
    ],
    "mode": "llm",
-   "model_used": "qwen/qwen3.8-27b"
+   "model_used": "openai/gpt-oss-120b"
   },
   "broker quotes 2.5 cr for 650 sq ft in andheri west. is that fair?": {
    "query_used": "Broker quotes 2.5 Cr for 650 sq ft in Andheri West. Is that fair?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.499,
-   "answer": "- The broker's quote = ₹2.50 crore for 650 sq ft → ≈ ₹38,462 per sq ft[1].  \n- The unverified indicative range for Andheri West is ₹35,000 – ₹42,350 per sq ft[2], so the quoted price falls inside that range (about midway).  \n- If the 650 sq ft is **saleable (super‑built‑up)** area, the carpet‑area rate would be higher (≈ ₹50,000 – ₹55,770 per sq ft) because carpet is typically 1.3‑1.45 × lower than saleable[1].  \n- For resale flats, buyers often negotiate **5‑10 %** below the asking price, which would bring the price to roughly **₹2.25 cr – ₹2.38 cr**[1].  \n\n**What to check next**\n\n1. **Is the 650 sq ft quoted as saleable or carpet area?**  \n2. **Has the flat received its Occupation Certificate (OC)?** (If yes, GST is 0 %; if not, GST may apply.)\n\n*Remember to verify the exact basis of the quote and compare with recent registered sales in the IGR Index or local RERA records before deciding.*",
+   "answer": "Yes, the quote appears to be within the expected market range, but you should verify the area basis.\n\n*   **Price per sq ft:** The code calculation shows 2.50 Cr for 650 sq ft is approximately **38,462 rupees per sq ft** [1].\n*   **Market Range:** The unverified indicative range for Andheri West is **35,000 to 42,350 rupees per sq ft** [2]. Your quote sits comfortably inside this range [1].\n*   **Area Basis Check:** If the 650 sq ft is **saleable** (super built-up) area, the actual **carpet** rate would be higher, roughly **50,000 to 55,769 rupees per sq ft** [1]. If it is already carpet area, the rate is lower. Ask the broker which basis they are using before comparing [1].\n*   **Negotiation:** On resale flats, there is often room to negotiate **5% to 10%** below the asking price, which could bring the price down to **2.25 Cr to 2.38 Cr** [1].\n\n**Next Steps:**\n1.  Confirm if the 650 sq ft is carpet or saleable area.\n2.  Check recent registered sales on the **IGR Index II** records to validate the current market rate [1].\n3.  Remember that the unverified list has no specific date or source, so treat it as a rough guide only [2].\n\n*Note: Rates change frequently. Please confirm current figures with official records or a registered valuer before making a final decision.*",
    "sources": [
     {
      "name": "Cost calculation (computed by code) - Fair price check",
@@ -385,13 +385,13 @@
     }
    ],
    "mode": "llm",
-   "model_used": "openai/gpt-oss-120b"
+   "model_used": "qwen/qwen3.8-27b"
   },
   "matunga vs thane: which is better to buy a flat?": {
    "query_used": "Matunga vs Thane: which is better to buy a flat?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.397,
-   "answer": "Here is a side-by-side comparison of the indicative price ranges for Matunga and Thane:\n\n| Area | Price Range (₹/sq ft) | Source Status |\n| :--- | :--- | :--- |\n| **Matunga** | 38,000 – 46,000 | Unverified [1] |\n| **Thane City** | 19,400 – 20,000 | Dated (2026) [2][4] |\n\n**Key Points:**\n*   **Price Difference:** Matunga is significantly more expensive, with rates roughly double those of Thane city [1][2].\n*   **Data Reliability:** The Matunga figures are from an unverified list with no known source or date, so treat them only as a rough guide [1]. The Thane figures are based on 2026 data from Square Yards and Anarock [2][4].\n*   **Missing Context:** The provided passages do not contain information about commute times, lifestyle, builder quality, or rental yields. Therefore, I cannot judge which is \"better\" for your specific needs.\n\nTo help you decide, please clarify:\n1.  What is your total budget?\n2.  Where do you commute to, and what BHK size are you looking for?\n\n*Note: Rates change frequently. Please confirm current prices with official real estate portals or local agents before making a decision.*",
+   "answer": "**Price comparison (per sq ft, saleable area)**  \n\n| Area | Indicative price range |\n|------|------------------------|\n| **Matunga (South & Central Mumbai)** | ₹38,000 – ₹46,000 per sq ft (unverified)[1] |\n| **Thane city** | ₹19,400 – ₹20,000 per sq ft (2026 data)[4] |\n\n**What the passages tell us**\n\n- Matunga's price is roughly **2‑2.5 times** higher than Thane's current market rate.  \n- The Matunga figure is from an **unverified list** (no source or date), so treat it as a rough guide only[1].  \n- Thane's numbers are from recent market surveys (June‑September 2026) and are considered reliable[4].\n\n**What the passages do NOT tell you**\n\n- Commute times, proximity to work or schools, lifestyle amenities, builder reputation, or future infrastructure projects.  \n- Whether a specific project has an Occupation Certificate (OC) – which would affect GST (0 % if OC is granted).  \n- Exact carpet‑area vs. saleable‑area breakdown for any flat.\n\n**Bottom line**\n\n- **If budget is the primary factor**, Thane offers roughly half the price per sq ft of Matunga, allowing a larger flat for the same money.  \n- **If location, prestige, or proximity to South Mumbai** matters more, Matunga may be preferred despite the higher cost, but you'll need to verify current rates (since the list is unverified).\n\n**Next steps – a couple of quick questions**\n\n1. Are you looking for a **ready‑to‑move** flat or an **under‑construction** project?  \n2. What is your **budget range** and desired **BHK size** (carpet or saleable area)?\n\nYour answers will help narrow down which area fits your needs best. Remember to confirm the latest rates and project details with the developer or official sources before deciding.",
    "sources": [
     {
      "name": "Indicative Mumbai area rates (unverified list) - Matunga",
@@ -407,7 +407,7 @@
      "description": "One-line price per sq ft ranges for Mumbai, Thane, Navi Mumbai, Kalyan, Dombivli, Vasai, Virar, Mira Road, Panvel, Badlapur and outer MMR, for comparing areas",
      "snippet": "- Thane city: about 19,400 to 20,000. Majiwada about 20,200. Kolshet Road about 20,150. Ghodbunder Road about 15,450 to 16,250.",
      "score": 0.397,
-     "cited": true
+     "cited": false
     },
     {
      "name": "Kalyan and Dombivli price per sq ft snapshot (2026) - Summary",
@@ -427,13 +427,13 @@
     }
    ],
    "mode": "llm",
-   "model_used": "qwen/qwen3.8-27b"
+   "model_used": "openai/gpt-oss-120b"
   },
   "emi on 50 lakh loan at 9% for 15 years": {
    "query_used": "EMI on 50 lakh loan at 9% for 15 years",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.608,
-   "answer": "Here is the EMI breakdown for your loan:\n\n*   **Loan Amount:** 50.00 Lakh\n*   **Interest Rate:** 9% per year\n*   **Tenure:** 15 years\n*   **Monthly EMI:** Approximately ₹50,713 [1]\n*   **Total Payment:** Approximately 91.28 Lakh [1]\n*   **Total Interest:** Approximately 41.28 Lakh [1]\n\n**Key Points:**\n*   In the early years of the loan, a larger portion of each EMI goes toward interest, while later payments focus more on the principal [2].\n*   The actual interest rate may vary based on your credit profile and the specific bank, so please confirm the final rate with your lender [1].\n*   If this is for an under-construction property, you may only pay interest on the amount released by the bank until possession (pre-EMI), rather than the full EMI [4].\n\n*Note: Rates and terms change, so always verify the final figures with your bank before signing.*",
+   "answer": "Here are the EMI details for your loan:\n\n*   **Monthly EMI:** About ₹50,713 [1]\n*   **Total Amount Paid:** About ₹91.28 lakh [1]\n*   **Total Interest:** About ₹41.28 lakh [1]\n\n**Key Points:**\n*   The EMI formula is based on the loan amount, monthly interest rate, and tenure [2].\n*   In the early years, most of the EMI goes toward interest, while later payments focus more on the principal [2].\n*   The actual interest rate may vary based on your credit profile and the specific bank, so please confirm the final rate with your lender [1].\n\n*Note: These figures are computed estimates. Always verify the final terms with your bank before signing.*",
    "sources": [
     {
      "name": "Cost calculation (computed by code) - EMI",
@@ -465,7 +465,7 @@
      "description": "What to verify, payment plans, GST and what to check at possession",
      "snippet": "For an under-construction home the bank releases the loan in stages as construction progresses. Until possession you pay interest only on the amount released, which is called pre-EMI, and you may also be paying rent. Pla...",
      "score": 0.444,
-     "cited": true
+     "cited": false
     }
    ],
    "mode": "llm",
@@ -475,7 +475,7 @@
    "query_used": "Should I rent or buy a 1.2 Cr flat in Thane if I stay 4 years?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.432,
-   "answer": "**Buy vs Rent for a ₹1.20 Cr flat (4‑year stay)**  \n\n| Aspect | Buying | Renting |\n|--------|--------|---------|\n| **Cash out (total you pay)** | Down‑payment ₹30 L + one‑time costs ≈ ₹10.5 L + EMIs for 4 years ≈ ₹37.5 L → **≈ ₹77.99 L** | Rent ≈ ₹35,000 / month → **≈ ₹16.80 L** over 4 years[1] |\n| **Loan balance after 4 years** | About **₹81.83 L** still owed[1] |\n| **Break‑even sale price** | Flat must sell for ~₹1.44 Cr (≈ 20 % rise) to match renting cash‑out[1] |\n| **Key points** | • Large one‑time costs (stamp duty, registration, brokerage) make short‑term ownership expensive. <br>• Renting avoids these costs and leaves much more cash free. <br>• The break‑even assumes no rent rise and no tax benefits; actual outcome can differ. | • Rent assumed at 3.5 % gross yield (unverified) and no yearly increase; real rent in Thane may be higher (average rent ≈ ₹71 / sq ft month in Majiwada, Dec 2026)[3]. <br>• No loan or maintenance burden. |\n\n**Bottom line**  \nFor a 4‑year horizon, the code‑calculated figures show renting costs roughly **₹61 L less** than buying. Unless you expect a strong price rise or have other reasons (e.g., need to own), renting is financially preferable for such a short stay.\n\n*Remember to confirm current rates, stamp duty, registration fees, and any GST/OC status with the seller or a real‑estate professional before deciding.*",
+   "answer": "**Buy‑versus‑rent snapshot (flat price ₹1.20 Cr, 4‑year stay, ready‑to‑move)**  \n\n| Option | Cash out over 4 years* | Key points |\n|--------|-----------------------|------------|\n| **Buy** | **≈ ₹77.99 L** | • Down‑payment ₹30 L + one‑time costs ≈ ₹10.5 L (stamp, registration, brokerage).<br>• EMI ≈ ₹78,104 pm → ₹37.49 L paid in 4 years.<br>• Loan balance after 4 years ≈ ₹81.83 L.<br>• To break even, the flat must sell for about **₹1.44 Cr** (≈ 20 % rise) after 4 years. |\n| **Rent** | **≈ ₹16.80 L** | • Assumed rent ≈ ₹35,000 pm (based on a 3.5 % gross rental yield – unverified).<br>• No one‑time purchase costs. |\n\n\\*Cash out = total money you will have spent (down‑payment, fees, EMIs or rent) over the 4‑year period.  \n\n**What the numbers tell you**\n\n- Buying costs roughly **₹61 L more** than renting over the same 4 years.  \n- To make buying worthwhile, the property would need to appreciate to about **₹1.44 Cr** (≈ 20 % rise) by the end of year 4.  \n- The analysis does **not** include possible tax benefits on the home loan, any rent‑increase, or the opportunity cost of the down‑payment.\n\n**Take‑away**\n\n- For stays **under about 5 years**, the passage notes that renting usually favours the buyer because of the high one‑time costs and the need for a sizable price rise to break even[1].  \n- If you expect the flat's price to rise well above 20 % in four years, or you value owning the asset, buying could be considered; otherwise renting is financially lighter.\n\n**Next steps**\n\n- Confirm the actual rent in the specific Thane locality (the 3.5 % yield used here is unverified).  \n- Check if the flat has an Occupation Certificate (OC); if it does, GST on purchase is 0 %.  \n\n*Do you have any information on the likely price appreciation in that Thane area, or would you prefer to explore financing options further?*",
    "sources": [
     {
      "name": "Cost calculation (computed by code) - Buy versus rent",
@@ -499,7 +499,7 @@
      "description": "Asking and registered prices in Thane micro-markets, read on 15 December 2026",
      "snippet": "Average asking price is about 20,250 rupees per sq ft, and about 20,200 in the September 2026 quarter. The average government registration price is about 16,350 rupees per sq ft. Average rent is about 71 rupees per sq ft...",
      "score": 0.411,
-     "cited": true
+     "cited": false
     },
     {
      "name": "Mumbai and MMR pricing rules of thumb (unverified) - Typical carpet area by zone",
@@ -517,7 +517,7 @@
    "query_used": "My builder is 2 years late, what can I do?",
    "disclaimer": "General information only, not legal or financial advice. Confirm current rules with the official authority.",
    "top_similarity": 0.582,
-   "answer": "- **Gather all documents** – agreement for sale, payment receipts, demand letters, and any emails/Messages about the delay. Check the project's page on the MahaRERA portal for the registered possession date and any extensions the promoter has taken[3].  \n- **Send a formal notice** – email and post a written notice to the builder asking for a revised possession date and the interest you are owed for the delay[3].  \n- **Know your RERA options** – If the builder still does not hand over the flat by the revised date, Maharashtra RERA lets you:  \n  1. **Withdraw** from the project and get a refund with interest, **or**  \n  2. **Stay** in the project and claim interest for each month of delay (interest rate = SBI lending rate + margin; check the current rate on the MahaRERA website)[1].  \n- **Do not stop instalments** – Holding back payments without legal advice can let the builder cancel your booking or charge you interest. Speak to a registered property lawyer before stopping any payments[2].  \n- **File a complaint** – If the builder does not respond, you can lodge a complaint on the MahaRERA portal (you'll need the project registration number, agreement, proof of payment, and a fee). The case may first go to a conciliation forum, or you can pursue consumer court action with a lawyer's guidance[4].  \n\n*Reminder: Verify the current interest rate on the MahaRERA site and consult a property lawyer before taking any step.*",
+   "answer": "- **Gather documents** – Keep the sale agreement, all payment receipts, any demand letters and email/WhatsApp messages that mention the delay. [3]  \n- **Check official dates** – Look up the project's registered possession date and any extensions on the MahaRERA portal (use the project's RERA registration number). [3]  \n- **Send a formal notice** – Email and post a written notice to the builder asking for a revised possession date and the interest you are owed for the delay. [3]  \n- **Know your RERA rights** – If the builder still does not hand over the flat by the revised date, Maharashtra RERA allows you to:  \n  1. **Withdraw** from the project and get a full refund + interest, **or**  \n  2. **Stay** in the project and claim interest for every month of delay (interest rate = SBI lending rate + margin; check the current rate on the MahaRERA website). [1]  \n- **Avoid stopping payments yourself** – Do not halt instalments without a lawyer's advice, as this may give the builder grounds to cancel your booking or charge interest. [2]  \n- **File a complaint** – If the builder does not respond, you can lodge a complaint on the MahaRERA portal (you'll need the project registration number, agreement, payment proof, and a fee). The case may first go to a conciliation forum, or you can pursue consumer‑court action. [4]  \n\n**Next steps:**  \n1. Have you already sent a written notice to the builder?  \n2. Do you have the project's RERA registration number to check the official possession date?  \n\n*Remember to confirm the current interest rate and any legal actions with a qualified property lawyer and the MahaRERA portal.*",
    "sources": [
     {
      "name": "Builder delay and what a buyer can do - What RERA gives you when possession is late",
