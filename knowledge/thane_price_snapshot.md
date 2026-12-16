@@ -24,7 +24,7 @@ Average asking price reached about 20,650 rupees per sq ft in June 2026 and was 
 Square Yards also shows counts from government registrations. For Majiwada it lists 701 registered sale transactions worth about 639 crore rupees in total. For Ghodbunder Road it lists 30 transactions worth about 18 crore rupees. The period these counts cover is not stated on the page.
 
 ## Last sold flat in an area
-This assistant does not have individual sale records, so it cannot tell you the last flat sold in an area. Individual registered sales are public in the Index II records of the Maharashtra registration department (IGR). You can search them yourself by district, taluka, village and year, and the site asks for a captcha.
+To find what a flat in an area last sold for, search the Index II records of the Maharashtra registration department (IGR). Individual registered sales are public there. Search by district, taluka, village and year; the site asks for a captcha, so you have to do the search yourself. This assistant does not store individual sale records, so the Index II search is the place to get the last sold price.
 
 ## Where to check the latest
 Compare asking prices with the registered prices above. For stamp duty, the ready reckoner rate for your exact zone is on the official IGR Maharashtra eASR portal. Always confirm the current rate there.

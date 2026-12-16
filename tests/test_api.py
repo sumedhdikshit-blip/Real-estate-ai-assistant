@@ -87,3 +87,29 @@ def test_long_history_is_shortened_not_rejected(client):
     r = client.post("/chat", json={"question": "what is rera", "chat_history": [
         {"role": "user", "content": "hi"}, {"role": "assistant", "content": long}]})
     assert r.status_code == 200
+
+
+def test_rate_limiter_forgets_quiet_visitors():
+    import time
+    api._hits.clear()
+    now = time.time()
+    for i in range(2100):
+        api._hits[f"1.1.{i // 256}.{i % 256}"].append(now - 120)   # quiet for two minutes
+    class R:  # minimal request stand-in
+        client = type("C", (), {"host": "9.9.9.9"})()
+    api.rate_limit(R())
+    assert len(api._hits) < 50
+    api._hits.clear()
+
+
+def test_numpy_search_matches_faiss_when_faiss_is_unavailable(monkeypatch):
+    import numpy as np
+    from rag import store
+    rng = np.random.default_rng(0)
+    vecs = rng.normal(size=(40, 16)).astype("float32"); vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    q = vecs[7] + 0.01
+    with_faiss = store.VectorStore(vecs).search(q, 3)
+    monkeypatch.setattr(store, "faiss", None)
+    plain = store.VectorStore(vecs)
+    assert plain.backend == "numpy"
+    assert [i for i, _ in plain.search(q, 3)] == [i for i, _ in with_faiss]
