@@ -113,3 +113,9 @@ def test_numpy_search_matches_faiss_when_faiss_is_unavailable(monkeypatch):
     plain = store.VectorStore(vecs)
     assert plain.backend == "numpy"
     assert [i for i, _ in plain.search(q, 3)] == [i for i, _ in with_faiss]
+
+
+def test_page_has_link_preview_tags_and_theme_toggle(client):
+    html = client.get("/").text
+    assert 'property="og:image"' in html and 'id="themeToggle"' in html
+    assert client.get("/og.png").status_code == 200

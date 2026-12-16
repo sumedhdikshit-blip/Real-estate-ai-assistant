@@ -37,9 +37,22 @@ let isLoading   = false;
 // INIT: Check backend status on page load
 // ─────────────────────────────────────────────
 async function checkStatus() {
+  // The free host sleeps when idle, so the first request can take up to a minute. Keep trying and say so.
+  let data = null;
+  const wakingTimer = setTimeout(() => {
+    statusText.textContent = "Waking up…";
+    sourceList.innerHTML = `<li class="waking-note">The free server was asleep and is starting now. This can take up to a minute the first time.</li>`;
+  }, 3000);
+  for (let attempt = 0; attempt < 20 && !data; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE}/status`);
+      if (res.ok) data = await res.json();
+    } catch (err) { /* not up yet */ }
+    if (!data) await new Promise(r => setTimeout(r, 4000));
+  }
+  clearTimeout(wakingTimer);
   try {
-    const res  = await fetch(`${API_BASE}/status`);
-    const data = await res.json();
+    if (!data) throw new Error("backend unreachable");
 
     // Update status indicator
     statusDot.classList.add("online");
@@ -423,4 +436,20 @@ checkStatus(); // Check backend health and load sources on page load
 (function askFromLink() {
   const q = new URLSearchParams(window.location.search).get("q");
   if (q && q.trim()) sendMessage(q.trim().slice(0, 500));
+})();
+
+// Dark / light mode: remembered in the browser. Dark is the default.
+(function themeToggle() {
+  const btn = document.getElementById("themeToggle");
+  const icon = document.getElementById("themeIcon");
+  if (!btn) return;
+  const current = () => document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  const paint = () => { icon.className = "ph-bold " + (current() === "light" ? "ph-moon" : "ph-sun"); };
+  btn.addEventListener("click", () => {
+    const next = current() === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("propai-theme", next); } catch (e) { /* private mode */ }
+    paint();
+  });
+  paint();
 })();

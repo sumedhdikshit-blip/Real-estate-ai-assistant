@@ -4,6 +4,8 @@
 
 PropAI answers questions about Indian real estate (RERA, carpet vs built-up area, stamp duty, home loans, documents, buying steps) **from a knowledge base, with citations**. If the answer is not in the knowledge base, it says so instead of guessing.
 
+**Live demo:** https://propai-fri4.onrender.com (free server: the first visit after a quiet period can take about a minute to wake up, and the page says so while it waits). Dark and light mode, top-right.
+
 > **Status:** a learning project, not financial or legal advice. The area rates, stamp duty and GST rates it uses were supplied by the author and are **not independently verified**, and every answer that uses them says so. It covers Mumbai and the wider MMR only.
 
 | Cost worked out in code | Fair-price check on a broker's quote |
@@ -26,7 +28,7 @@ PropAI answers questions about Indian real estate (RERA, carpet vs built-up area
 | `My builder is 2 years late, what can I do?` | RERA rights and the first steps, with sources |
 | `Who won the cricket world cup?` | Politely refuses |
 
-A shared link can ask the question for you: `http://localhost:8000/?q=What%20is%20RERA`
+A shared link can ask the question for you: `https://propai-fri4.onrender.com/?q=What%20is%20RERA` (add `&theme=light` for light mode).
 
 ## How it works
 
@@ -85,7 +87,7 @@ The first start downloads the embedding model (about 90 MB) and builds the index
 python -m rag.ingest          # rebuild the index after editing knowledge/
 python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
 python -m eval.run_eval       # retrieval evaluation
-python -m pytest              # 75 tests, no internet or API key needed
+python -m pytest              # 76 tests, no internet or API key needed
 ```
 
 ## API

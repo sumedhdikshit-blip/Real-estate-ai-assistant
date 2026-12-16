@@ -24,6 +24,40 @@
   --font-serif:  'Playfair Display', Georgia, serif;
   --font-sans:   'DM Sans', system-ui, sans-serif;
   --transition:  all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --header-bg:   rgba(13,13,15,0.8);
+  --input-bg:    rgba(13,13,15,0.9);
+  --on-gold:     #0d0d0f;
+  --cite:        #c9a45c;
+  --table-line:  rgba(255,255,255,0.14);
+  --table-head:  rgba(255,255,255,0.06);
+  --danger:      #cf6679;
+  color-scheme: dark;
+}
+
+/* Light theme: same layout, warm paper colours. Gold is darkened so it stays readable on light. */
+:root[data-theme="light"] {
+  --bg:          #f4f0e6;
+  --surface:     #fffdf8;
+  --surface-2:   #efeadd;
+  --surface-3:   #e1dbcb;
+  --border:      rgba(0,0,0,0.12);
+  --gold:        #8a6a14;
+  --gold-light:  #6f540e;
+  --gold-dim:    rgba(138,106,20,0.13);
+  --text:        #1d1a14;
+  --text-muted:  #6a655a;
+  --text-soft:   #46423a;
+  --user-bubble: #e3eedd;
+  --ai-bubble:   #fffdf8;
+  --shadow:      0 8px 32px rgba(60,50,20,0.12);
+  --header-bg:   rgba(244,240,230,0.85);
+  --input-bg:    rgba(244,240,230,0.92);
+  --on-gold:     #fffdf8;
+  --cite:        #8a6a14;
+  --table-line:  rgba(0,0,0,0.18);
+  --table-head:  rgba(0,0,0,0.05);
+  --danger:      #b3261e;
+  color-scheme: light;
 }
 
 /* ── Reset & Base ──────────────────────────────── */
@@ -193,8 +227,8 @@ body {
   transition: var(--transition);
 }
 .clear-btn:hover {
-  border-color: #cf6679;
-  color: #cf6679;
+  border-color: var(--danger);
+  color: var(--danger);
   background: rgba(207,102,121,0.08);
 }
 
@@ -230,7 +264,7 @@ body {
   padding: 20px 28px;
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(12px);
-  background: rgba(13,13,15,0.8);
+  background: var(--header-bg);
   position: relative;
   z-index: 2;
 }
@@ -420,14 +454,14 @@ body {
 .bubble.error {
   background: rgba(207,102,121,0.1);
   border-color: rgba(207,102,121,0.3);
-  color: #cf6679;
+  color: var(--danger);
 }
 
 /* ── Input Area ────────────────────────────────── */
 .chat-input-area {
   padding: 16px 24px 20px;
   border-top: 1px solid var(--border);
-  background: rgba(13,13,15,0.9);
+  background: var(--input-bg);
   backdrop-filter: blur(12px);
   position: relative;
   z-index: 2;
@@ -471,7 +505,7 @@ textarea#userInput::placeholder { color: var(--text-muted); }
   border-radius: 8px;
   border: none;
   background: var(--gold);
-  color: #0d0d0f;
+  color: var(--on-gold);
   font-size: 16px;
   cursor: pointer;
   display: flex; align-items: center; justify-content: center;
@@ -524,9 +558,9 @@ textarea#userInput::placeholder { color: var(--text-muted); }
 }
 
 /* ── Added in v2: citations, notes and disclaimer ── */
-.cite { font-size: 0.7em; font-weight: 700; color: #c9a45c; margin: 0 1px; }
+.cite { font-size: 0.7em; font-weight: 700; color: var(--cite); margin: 0 1px; }
 .source-chip b { display: inline-block; min-width: 1.2em; text-align: center; opacity: 0.8; }
-.source-chip.cited { border-color: #c9a45c; box-shadow: 0 0 0 1px rgba(201, 164, 92, 0.35); }
+.source-chip.cited { border-color: var(--cite); box-shadow: 0 0 0 1px rgba(201, 164, 92, 0.35); }
 .mode-note { margin-top: 8px; font-size: 0.78rem; opacity: 0.75; font-style: italic; }
 .disclaimer { margin-top: 8px; font-size: 0.72rem; opacity: 0.6; }
 .src-name { font-weight: 500; }
@@ -534,8 +568,20 @@ textarea#userInput::placeholder { color: var(--text-muted); }
 /* tables and headings inside answers */
 .bubble .table-wrap { overflow-x: auto; margin: 8px 0; }
 .bubble table { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
-.bubble th, .bubble td { border: 1px solid rgba(255,255,255,0.14); padding: 6px 9px; text-align: left; vertical-align: top; }
-.bubble th { background: rgba(255,255,255,0.06); font-weight: 600; }
+.bubble th, .bubble td { border: 1px solid var(--table-line); padding: 6px 9px; text-align: left; vertical-align: top; }
+.bubble th { background: var(--table-head); font-weight: 600; }
 .bubble h4 { margin: 10px 0 4px; font-size: 0.95rem; }
 .bubble ol { padding-left: 1.3rem; margin: 6px 0; }
 .bubble p { margin: 6px 0; }
+
+/* ── Theme toggle and waking-up note ── */
+.theme-toggle {
+  margin-left: auto; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--gold); font-size: 18px; cursor: pointer; transition: var(--transition);
+}
+.theme-toggle:hover { border-color: var(--gold); }
+.theme-toggle:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.waking-note { font-size: 0.74rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
