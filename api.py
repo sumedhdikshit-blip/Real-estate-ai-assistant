@@ -82,6 +82,9 @@ def rate_limit(request: Request) -> None:
     if len(window) >= RATE_LIMIT:
         raise HTTPException(status_code=429, detail="Too many requests. Please wait a minute.")
     window.append(now)
+    if len(_hits) > 2000:  # forget visitors who have been quiet for a minute, so memory cannot grow without limit
+        for ip in [ip for ip, w in _hits.items() if not w or now - w[-1] > 60]:
+            del _hits[ip]
 
 
 # ---- start-up: load (or build) the index -----------------------------------

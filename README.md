@@ -60,7 +60,7 @@ Measured on a small hand-written test set (51 on-topic and 8 off-topic questions
 |---|---|---|---|
 | Keyword only (BM25) | 86% | 96% | 0.91 |
 | Vector only | 71% | 88% | 0.78 |
-| **Hybrid (RRF)** | 84% | **96%** | 0.89 |
+| **Hybrid (RRF)** | 82% | **96%** | 0.88 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
 - All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. With the live model (Groq, `openai/gpt-oss-20b`) it answers "I don't have that information" and shows no sources; without a key you would see passages. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
@@ -83,7 +83,7 @@ The first start downloads the embedding model (about 90 MB) and builds the index
 python -m rag.ingest          # rebuild the index after editing knowledge/
 python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
 python -m eval.run_eval       # retrieval evaluation
-python -m pytest              # 73 tests, no internet or API key needed
+python -m pytest              # 75 tests, no internet or API key needed
 ```
 
 ## API
@@ -110,7 +110,7 @@ I tested it by hand before publishing: 30 varied questions (different phrasings,
 
 ## End-to-end answer check
 
-`python -m eval.run_answers` (needs a Groq key) asks 13 questions through the whole pipeline (retrieval, calculator and the real model) and checks the answers for required and forbidden words, and that off-topic questions and a prompt-extraction attempt are refused. The last run passed all 13 after I fixed two things it found: "all-in cost of a 2 Cr flat" was wrongly treated as a budget, and two checks were too strict about number formats. These are keyword checks, so a pass does not prove an answer is good, and the model can vary from run to run. Results are written to `eval/answers_results.md`.
+`python -m eval.run_answers` (needs a Groq key) asks 25 questions through the whole pipeline (retrieval, calculator and the real model) and checks the answers for required and forbidden words, and that off-topic questions and a prompt-extraction attempt are refused. The last run passed all 25. Along the way it caught: a prompt that did not make the model say "unverified" every time, a refusal where the answer should have pointed to the official Index II records, and "all-in cost of a 2 Cr flat" being wrongly treated as a budget. Two checks were also too strict about number formats. These are keyword checks, so a pass does not prove an answer is good, and the model can vary from run to run. Results are written to `eval/answers_results.md`.
 
 ## Deploying
 
@@ -120,6 +120,8 @@ I tested it by hand before publishing: 30 varied questions (different phrasings,
 2. *Optional, to also have a Vercel address:* import the same repo in Vercel, set **Root Directory** to `frontend` and Framework to "Other". Put the Render address in `frontend/config.js` (`window.PROPAI_API_BASE = "https://....onrender.com"`) and set `ALLOWED_ORIGINS` on Render to the Vercel address. Without that setting the browser blocks the calls (CORS), which is intended.
 
 **Why the API is not on Vercel itself:** its serverless functions have a size limit of about 250 MB and short time limits, and this app needs onnxruntime, numpy, FAISS and a roughly 90 MB embedding model. I measured about 170 MB of Python packages before the model, so it would be at the edge. I did not try it.
+
+**Measured here:** a fresh clone of this repo from GitHub passes its tests, builds its index in about 7 seconds, and starts serving in about 4 seconds using about 210 MB of memory (Windows, Python 3.12, no Groq key). That is under Render's 512 MB, but I have not run it on Render itself.
 
 **Known limits of the free tier:** Render's free service has 512 MB of memory (may be too small for the model; if the service crashes, use a paid instance or Hugging Face Spaces) and it sleeps when idle, so the first request after a pause can take a minute. The rate limit trusts the host's proxy headers so each visitor is limited separately.
 
