@@ -63,7 +63,7 @@ Measured on a small hand-written test set (72 on-topic and 8 off-topic questions
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
 | Keyword only (BM25) | 78% | 93% | 0.84 |
-| Vector only | 71% | 88% | 0.78 |
+| Vector only | 67% | 89% | 0.76 |
 | **Hybrid (RRF)** | 81% | **97%** | 0.88 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
