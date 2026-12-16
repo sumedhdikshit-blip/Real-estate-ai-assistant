@@ -2,7 +2,29 @@
 
 PropAI answers questions about Indian real estate (RERA, carpet vs built-up area, stamp duty, home loans, documents, buying steps) **from a knowledge base, with citations**. If the answer is not in the knowledge base, it says so instead of guessing.
 
-![Home screen](docs/images_project-demo.png)
+> **Status:** a learning project, not financial or legal advice. The area rates, stamp duty and GST rates it uses were supplied by the author and are **not independently verified**, and every answer that uses them says so. It covers Mumbai and the wider MMR only.
+
+| Cost worked out in code | Fair-price check on a broker's quote |
+|---|---|
+| ![All-in cost of a 2 Cr flat in Thane](docs/shot-cost.png) | ![Fair-price check for a broker quote in Andheri West](docs/shot-fair.png) |
+
+| Area comparison (with honest labels) | Home screen |
+|---|---|
+| ![Matunga vs Thane](docs/shot-compare.png) | ![Home screen](docs/shot-home.png) |
+
+## Try these questions
+
+| Ask | What happens |
+|---|---|
+| `What will a 2 Cr flat actually cost me in Thane?` | Stamp duty, registration, GST, extras, loan, EMI and TDS, worked out in code (ready vs under-construction) |
+| `Broker quotes 2.5 Cr for 650 sq ft in Andheri West. Is that fair?` | Price per sq ft against the area's range, carpet-rate warning, negotiation range |
+| `EMI on 50 lakh loan at 9% for 15 years` | EMI, total interest paid |
+| `Should I rent or buy a 1.2 Cr flat in Thane if I stay 4 years?` | Cash out for each, and the price rise needed to break even |
+| `Matunga vs Thane: which is better?` | Figures side by side, what it cannot judge, and what to tell it next |
+| `My builder is 2 years late, what can I do?` | RERA rights and the first steps, with sources |
+| `Who won the cricket world cup?` | Politely refuses |
+
+A shared link can ask the question for you: `http://localhost:8000/?q=What%20is%20RERA`
 
 ## How it works
 

@@ -418,3 +418,9 @@ document.head.appendChild(style);
 // STARTUP
 // ─────────────────────────────────────────────
 checkStatus(); // Check backend health and load sources on page load
+
+// Shareable link: /?q=What%20is%20RERA asks that question as soon as the page opens.
+(function askFromLink() {
+  const q = new URLSearchParams(window.location.search).get("q");
+  if (q && q.trim()) sendMessage(q.trim().slice(0, 500));
+})();
