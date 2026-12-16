@@ -1,0 +1,12 @@
+# Render "Blueprint": deploys the whole app (API + page) from the Dockerfile.
+services:
+  - type: web
+    name: propai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false          # you paste the key in the Render dashboard; it is never stored in the repo
+      - key: ALLOWED_ORIGINS
+        sync: false          # e.g. https://your-project.vercel.app (only needed if the page is hosted elsewhere)

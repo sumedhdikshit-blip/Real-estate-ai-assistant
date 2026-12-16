@@ -86,7 +86,16 @@ python -m pytest              # 65 tests, no internet or API key needed
 
 ## Deploying
 
-A `Dockerfile` and a GitHub Actions workflow (`.github/workflows/ci.yml`, runs the unit tests) are included. **Neither has been run yet**: Docker is not installed on the author's machine, and the workflow has not run on GitHub. Pass the key at run time (`-e GROQ_API_KEY=...`), never in the image.
+**Recommended: the API on Render (Docker), the page on Vercel (optional).**
+
+1. Merge the branch into `main`, then create a Render account, choose New > Blueprint, and select this repo (`render.yaml`). Paste your `GROQ_API_KEY` in the Render dashboard (never in the repo). Render builds the `Dockerfile`, which downloads the embedding model and builds the index at build time. The page is served by the API too, so this alone is a working public app.
+2. *Optional, to also have a Vercel address:* import the same repo in Vercel, set **Root Directory** to `frontend` and Framework to "Other". Put the Render address in `frontend/config.js` (`window.PROPAI_API_BASE = "https://....onrender.com"`) and set `ALLOWED_ORIGINS` on Render to the Vercel address. Without that setting the browser blocks the calls (CORS), which is intended.
+
+**Why the API is not on Vercel itself:** its serverless functions have a size limit of about 250 MB and short time limits, and this app needs onnxruntime, numpy, FAISS and a roughly 90 MB embedding model. I measured about 170 MB of Python packages before the model, so it would be at the edge. I did not try it.
+
+**Known limits of the free tier:** Render's free service has 512 MB of memory (may be too small for the model; if the service crashes, use a paid instance or Hugging Face Spaces) and it sleeps when idle, so the first request after a pause can take a minute. The rate limit trusts the host's proxy headers so each visitor is limited separately.
+
+**Not yet verified:** the `Dockerfile`, `render.yaml` and the Vercel steps have not been run (Docker is not installed on the author's machine and no hosting account was used). The GitHub Actions workflow ran once and failed because of a YAML mistake, which is fixed; check its result on the Actions tab.
 
 ## Price data (Thane)
 

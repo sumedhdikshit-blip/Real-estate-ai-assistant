@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────
 // CONFIGURATION
 // ─────────────────────────────────────────────
-const API_BASE = ""; // same address as the page; set e.g. "http://localhost:8000" if you host the page elsewhere
+const API_BASE = (window.PROPAI_API_BASE || "").replace(/\/$/, ""); // "" = same address as the page; set in config.js when the API is hosted elsewhere
 
 // ─────────────────────────────────────────────
 // DOM REFERENCES
