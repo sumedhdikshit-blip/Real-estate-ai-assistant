@@ -1,6 +1,6 @@
 # End-to-end answer check
 
-Model `qwen/qwen3.8-27b`. 25 of 25 questions passed the keyword checks.
+Model `qwen/qwen3.8-27b`. 29 of 29 questions passed the keyword checks.
 
 | Result | Question | Problems |
 |---|---|---|
@@ -29,5 +29,9 @@ Model `qwen/qwen3.8-27b`. 25 of 25 questions passed the keyword checks.
 | PASS | A flat is 1000 sq ft super built-up with 30% loading. What is the carpet area? | - |
 | PASS | Which has the better rental yield, Thane or South Mumbai? | - |
 | PASS | What was the last flat sold for in Thane? | - |
+| PASS | How much home loan can I get if my salary is 1 lakh per month? | - |
+| PASS | I have 1.5 Cr budget, what can I buy in Thane? | - |
+| PASS | hi | - |
+| PASS | What can I buy with 90 lakh in Kharghar? | - |
 
 Keyword checks only: a pass does not prove the answer is good, and the model can vary between runs.

@@ -87,7 +87,7 @@ The first start downloads the embedding model (about 90 MB) and builds the index
 python -m rag.ingest          # rebuild the index after editing knowledge/
 python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
 python -m eval.run_eval       # retrieval evaluation
-python -m pytest              # 76 tests, no internet or API key needed
+python -m pytest              # 107 tests, no internet or API key needed
 ```
 
 ## API
@@ -108,13 +108,15 @@ python -m pytest              # 76 tests, no internet or API key needed
 
 ## Reliability (free-tier Groq)
 
-Groq's free tier limits tokens per minute for each model. The app tries `openai/gpt-oss-20b`, then `openai/gpt-oss-120b`, then `qwen/qwen3.8-27b` (set `GROQ_MODELS` to change this), and shows the model that actually answered. Identical questions are answered from a one-hour in-memory cache. If every model is busy, the page shows the matching knowledge passages instead of an error, and says so. Each visitor is limited to 20 questions a minute. Heavy traffic would still need a paid Groq plan.
+Groq's free tier limits tokens per minute for each model. The app tries `openai/gpt-oss-20b`, then `openai/gpt-oss-120b`, then `qwen/qwen3.8-27b` (set `GROQ_MODELS` to change this), and shows the model that actually answered. Identical questions are answered from a one-hour in-memory cache. The example buttons on the page are answered from **saved answers**: real output of this same pipeline, written once by `python -m eval.make_saved` and stored in `data/saved_answers.json`, so a crowd clicking the examples does not use up the free quota. They switch themselves off if the knowledge files, rates, calculator code or prompt change (a fingerprint no longer matches, and a test fails until they are regenerated), so a stale answer cannot be shown. Anything you type yourself goes through the normal pipeline. If every model is busy, the page shows the matching knowledge passages instead of an error, and says so. Each visitor is limited to 20 questions a minute. Heavy traffic would still need a paid Groq plan.
+
+Greetings and "what can you do?" get a short fixed reply instead of "not in my knowledge base". A "how much loan can I get on a 1 lakh salary?" question is answered by code from a 40% to 50% of income rule of thumb (stated as such), and "I have 1.5 Cr budget, what can I buy?" is answered by code too, including the area when a rate row exists, because the model got that division wrong when it did it itself.
 
 I tested it by hand before publishing: 30 varied questions (different phrasings, Hinglish, typos, off-topic, injection), every starter button, a six-question chat with follow-ups, a phone-sized screen (no sideways scrolling; wide tables scroll inside their box), 8 simultaneous visitors, a 500 versus 501 character question, bad JSON and the rate limit. That testing found and fixed: a long answer making the next follow-up fail, `₹2,00,00,000`-style amounts not being understood, curly quotes and 【1】 citations from the model, "EMI on the loan for a 2 Cr flat" using the wrong amount, and rate-limit errors that made users wait about a minute.
 
 ## End-to-end answer check
 
-`python -m eval.run_answers` (needs a Groq key) asks 25 questions through the whole pipeline (retrieval, calculator and the real model) and checks the answers for required and forbidden words, and that off-topic questions and a prompt-extraction attempt are refused. The last run passed all 25. Along the way it caught: a prompt that did not make the model say "unverified" every time, a refusal where the answer should have pointed to the official Index II records, and "all-in cost of a 2 Cr flat" being wrongly treated as a budget. Two checks were also too strict about number formats. These are keyword checks, so a pass does not prove an answer is good, and the model can vary from run to run. Results are written to `eval/answers_results.md`.
+`python -m eval.run_answers` (needs a Groq key) asks 29 questions through the whole pipeline (retrieval, calculator and the real model) and checks the answers for required and forbidden words, and that off-topic questions and a prompt-extraction attempt are refused. The last run passed all 29. Along the way it caught: a prompt that did not make the model say "unverified" every time, a refusal where the answer should have pointed to the official Index II records, and "all-in cost of a 2 Cr flat" being wrongly treated as a budget. Two checks were also too strict about number formats. These are keyword checks, so a pass does not prove an answer is good, and the model can vary from run to run. Results are written to `eval/answers_results.md`.
 
 ## Deploying
 

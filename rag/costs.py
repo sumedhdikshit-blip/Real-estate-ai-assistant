@@ -32,6 +32,9 @@ OTHER_MMR_WORDS = ["thane", "navi mumbai", "vashi", "nerul", "panvel", "kharghar
                    "ghodbunder", "majiwada", "kolshet", "kamothe", "taloja", "belapur", "ghansoli"]
 INTENT_WORDS = ["cost", "all in", "allin", "stamp", "registration", "emi", "total", "actually", "pay",
                 "afford", "budget", "loan", "down payment", "tax", "gst"]
+# "I have 1.5 Cr budget", "my budget is ...", "I can spend 1.5 Cr", "what can I buy with 90 lakh"
+BUDGET_PHRASE = re.compile(r"(?:cr|crore|crores|lakh|lakhs|lac|lacs)\.?\s+budget|\bbudget\s*(?:is|of|:|=)|\bcan\s+spend\b"
+                           r"|\bwhat\s+(?:can|could)\s+i\s+(?:buy|get)\b|\bhow\s+big\s+a\s+flat\b", re.I)
 REVERSE_WORDS = ["all in", "allin", "including everything", "including all", "inclusive", "final budget",
                  "total budget", "max budget", "my budget", "budget is", "budget of"]
 
@@ -128,9 +131,13 @@ def _looks_like_other_mmr(text: str, rates: Rates | None) -> bool | None:
 def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     """A passage of finished numbers when the question is about the cost of a flat, else None."""
     text = " ".join(t for t in texts if t)
+    elig = _eligibility_chunk(text)
+    if elig:
+        return elig
     amount = parse_amount(text)
     low = text.lower().replace("-", " ")
-    if not amount or not (any(w in low for w in INTENT_WORDS + FAIR_WORDS) or BUYRENT.search(text)):
+    if not amount or not (any(w in low for w in INTENT_WORDS + FAIR_WORDS) or BUYRENT.search(text)
+                         or BUDGET_PHRASE.search(low)):
         return None
 
     if BUYRENT.search(text):
@@ -157,7 +164,7 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     where = "Thane / Navi Mumbai / other MMR" if other else "Mumbai (BMC limits)"
     # "all in cost of a 2 Cr flat" asks for the cost of a flat; "2 Cr all in" or "budget is 2 Cr" is a budget.
     asks_cost = re.search(r"all in (cost|price|expense|amount|charges)", low) is not None
-    reverse = any(w in low for w in REVERSE_WORDS if w not in ("all in", "allin")) or (
+    reverse = BUDGET_PHRASE.search(low) is not None or any(w in low for w in REVERSE_WORDS if w not in ("all in", "allin")) or (
         any(w in low for w in ("all in", "allin")) and not asks_cost)
     lines = [f"Cost calculation done by code, not by the language model. Place: {where}"
              + (" (assumed, because none was named; Thane and Navi Mumbai use 7%)" if assumed else "")
@@ -172,6 +179,16 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
             best = max_agreement_value(amount, other, ready, extras[1] if ready else extras[1])
             most = max_agreement_value(amount, other, ready, extras[0] if ready else extras[0])
             lines.append(f"- {label}: agreement value about {money(best)} to {money(most)}.")
+        rows = rates.find(text) if rates else []
+        if len(rows) == 1 and rows[0].low and rows[0].high:
+            r = rows[0]                         # area from the unverified rate list, worked out here in code
+            ready_best = max_agreement_value(amount, other, True, 0.01)
+            lines.append(f"Using the unverified {r.locality} rate of {inr(r.low)} to {inr(r.high)} rupees per sq ft, a ready flat "
+                         f"of agreement value {money(ready_best)} would be about {round(ready_best / r.high):,} to "
+                         f"{round(ready_best / r.low):,} sq ft (the list does not say whether this is carpet or saleable area).")
+        else:
+            lines.append("Do not convert this budget into square feet and do not divide it by a price per sq ft: no single "
+                         "rate applies. Ask the user which area and flat size they want.")
     else:
         lines.append(f"Flat agreement value: {money(amount)}.")
         for label, ready in (("Ready flat with OC", True), ("Under-construction", False)):
@@ -194,6 +211,55 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     return Chunk(id="calc#1", doc_id="calc", title="Cost calculation (computed by code)", section="All-in cost",
                  text="\n".join(lines), source="costs.py",
                  description="All-in cost, EMI and TDS worked out in code from owner-supplied rates")
+
+
+INCOME_WORD = re.compile(r"\b(?:salary|income|earn|earning|earns|take[- ]home|ctc|lpa)\b")
+LOAN_WORD = re.compile(r"\b(?:loan|emi|eligib\w*|borrow)\b")
+INCOME_AMOUNT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lpa|lakhs?|lacs?|l|cr|crores?)?(?![\w%])", re.I)
+EMI_SHARE = (0.40, 0.50)  # lenders often keep total EMIs within about 40% to 50% of monthly income (rule of thumb)
+
+
+def _income(text: str) -> float | None:
+    """Monthly income in rupees from '80000', '80k', '1.2 lakh' (yearly if the text says per year / LPA)."""
+    low = text.lower().replace(",", "")
+    word = INCOME_WORD.search(low)
+    # the number right after "salary"/"income" wins ("loan of 50 lakh, my salary 90k"), then any number before it
+    ordered = list(INCOME_AMOUNT.finditer(low, word.end() if word else 0)) + list(INCOME_AMOUNT.finditer(low[:word.start()] if word else ""))
+    for m in ordered:
+        n, unit = float(m.group(1)), (m.group(2) or "").lower()
+        if unit in ("k", "thousand"): n *= 1_000
+        elif unit == "lpa": n *= 100_000
+        elif unit.startswith(("lakh", "lac")) or unit == "l": n *= 100_000
+        elif unit.startswith(("cr", "crore")): n *= 10_000_000
+        elif n < 1000: continue          # "20 years", "8.5": not an income
+        if re.search(r"per\s+(?:year|annum)|a\s+year|annual|\blpa\b|\bpa\b", low): n /= 12
+        return n
+    return None
+
+
+def _eligibility_chunk(text: str) -> Chunk | None:
+    """'How much loan can I get on a 1 lakh salary?': EMI budget of 40-50% of income, turned into a loan amount."""
+    low = text.lower()
+    if not (INCOME_WORD.search(low) and LOAN_WORD.search(low)):
+        return None
+    income = _income(text)
+    if not income:
+        return None
+    rate_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)", low)
+    year_m = re.search(r"(\d+)\s*(?:years?|yrs?)\b", low)
+    rate = float(rate_m.group(1)) if rate_m else INTEREST
+    years = int(year_m.group(1)) if year_m else YEARS
+    lo_emi, hi_emi = income * EMI_SHARE[0], income * EMI_SHARE[1]
+    per_lakh = emi(100_000, rate, years)
+    lo_loan, hi_loan = lo_emi / per_lakh * 100_000, hi_emi / per_lakh * 100_000
+    text_out = (f"Loan eligibility estimate done by code, not by the language model. Monthly income {inr(round(income))} rupees. "
+                f"Rule of thumb: lenders often keep total EMIs within about 40% to 50% of monthly income, so the EMI budget is about "
+                f"{inr(round(lo_emi))} to {inr(round(hi_emi))} rupees a month (less if you already pay other EMIs). "
+                f"At {rate:g}% for {years} years" + ("" if rate_m else f" ({INTEREST}% assumed)") + f", that supports a loan of about "
+                f"{money(lo_loan)} to {money(hi_loan)}. Each bank sets its own limit using income, age, credit score and existing "
+                "EMIs, and the down payment (at least 10% to 25% of the property value) is extra. Confirm with the lender.")
+    return Chunk(id="calc#3", doc_id="calc", title="Cost calculation (computed by code)", section="Loan eligibility",
+                 text=text_out, source="costs.py", description="Loan eligibility worked out in code")
 
 
 def _emi_chunk(loan: float, low: str) -> Chunk:
