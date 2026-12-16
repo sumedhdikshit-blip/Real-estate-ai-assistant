@@ -132,3 +132,19 @@ def test_all_in_cost_of_a_flat_is_a_forward_calculation_but_all_in_budget_is_rev
     assert "Ready flat with OC: stamp duty" in calc_chunk("What is the all-in cost of a 2 Cr ready flat in Mumbai?", rates=rates).text
     assert "largest agreement value" in calc_chunk("2 Cr all in, what can I buy?", rates=rates).text
     assert "largest agreement value" in calc_chunk("my budget is 2 Cr", rates=rates).text
+
+
+def test_plain_rupee_amounts_are_understood():
+    assert parse_amount("flat of ₹2,00,00,000") == 20_000_000
+    assert parse_amount("Rs 85,00,000 flat") == 8_500_000
+    assert parse_amount("2 Cr or ₹3,00,00,000") == 20_000_000      # units win over plain numbers
+    assert calc_chunk("cost of a ₹2,00,00,000 flat in Mumbai", rates=rates) is not None
+
+
+def test_emi_amount_is_the_loan_unless_it_names_a_flat_price():
+    emi_of = lambda q: calc_chunk(q, rates=rates).text
+    assert "EMI calculation done by code" in emi_of("EMI on a 50 lakh home loan")
+    assert "EMI calculation done by code" in emi_of("emi for loan of 80 lakh")
+    assert "EMI calculation done by code" in emi_of("EMI on 1 crore")
+    assert "Ready flat with OC" in emi_of("EMI on the loan for a 2 Cr flat in Thane")
+    assert "Ready flat with OC" in emi_of("what will the emi be on a 2 Cr flat")

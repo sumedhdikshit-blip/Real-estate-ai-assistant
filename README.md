@@ -61,7 +61,7 @@ The first start downloads the embedding model (about 90 MB) and builds the index
 python -m rag.ingest          # rebuild the index after editing knowledge/
 python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
 python -m eval.run_eval       # retrieval evaluation
-python -m pytest              # 65 tests, no internet or API key needed
+python -m pytest              # 73 tests, no internet or API key needed
 ```
 
 ## API
@@ -79,6 +79,12 @@ python -m pytest              # 65 tests, no internet or API key needed
 ```
 
 `mode` is `llm`, `extractive` (model unavailable) or `out_of_scope`. `POST /search` returns the retrieved chunks with their scores, which helps to see why an answer was given.
+
+## Reliability (free-tier Groq)
+
+Groq's free tier limits tokens per minute for each model. The app tries `openai/gpt-oss-20b`, then `openai/gpt-oss-120b`, then `qwen/qwen3.8-27b` (set `GROQ_MODELS` to change this), and shows the model that actually answered. Identical questions are answered from a one-hour in-memory cache. If every model is busy, the page shows the matching knowledge passages instead of an error, and says so. Each visitor is limited to 20 questions a minute. Heavy traffic would still need a paid Groq plan.
+
+I tested it by hand before publishing: 30 varied questions (different phrasings, Hinglish, typos, off-topic, injection), every starter button, a six-question chat with follow-ups, a phone-sized screen (no sideways scrolling; wide tables scroll inside their box), 8 simultaneous visitors, a 500 versus 501 character question, bad JSON and the rate limit. That testing found and fixed: a long answer making the next follow-up fail, `₹2,00,00,000`-style amounts not being understood, curly quotes and 【1】 citations from the model, "EMI on the loan for a 2 Cr flat" using the wrong amount, and rate-limit errors that made users wait about a minute.
 
 ## End-to-end answer check
 
