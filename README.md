@@ -58,17 +58,17 @@ question ──► (rewrite follow-ups) ──► vector search + BM25 keyword s
 
 ## Results
 
-Measured on a small hand-written test set (51 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
+Measured on a small hand-written test set (70 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
 
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
-| Keyword only (BM25) | 86% | 96% | 0.91 |
+| Keyword only (BM25) | 79% | 93% | 0.84 |
 | Vector only | 71% | 88% | 0.78 |
-| **Hybrid (RRF)** | 82% | **96%** | 0.88 |
+| **Hybrid (RRF)** | 80% | **97%** | 0.88 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
 - All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. With the live model (Groq, `openai/gpt-oss-20b`) it answers "I don't have that information" and shows no sources; without a key you would see passages. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
-- Honest reading: the set is small and written by the author, and the knowledge base is small (92 chunks), so keyword search is already strong. Hybrid and keyword search tie at `hit@4`; vector-only search is clearly weakest here, because the questions share many exact terms with the documents. **Caution:** after seeing two misses I reworded the matching knowledge passages (they used "lend" where people say "finance", and so on), which lifted hybrid from 90% to 96%. That is a real content fix, but it also means the set is no longer a blind test, so treat 96% as optimistic. I did not change the test questions. The questions that still miss are listed in `eval/results.md`; they are cases where the question and the document use different words.
+- Honest reading: the set is small and written by the author, and the knowledge base is small (137 chunks), so keyword search is already strong. Hybrid is best at `hit@4` and vector-only search is clearly weakest here, because the questions share many exact terms with the documents. **Caution:** after seeing two misses I reworded the matching knowledge passages (they used "lend" where people say "finance", and so on), which lifted hybrid from 90% to 96%. That is a real content fix, but it also means the set is no longer a blind test, so treat 97% as optimistic. I did not change the test questions. The questions that still miss are listed in `eval/results.md`; they are cases where the question and the document use different words.
 - I have **not** measured answer quality (faithfulness) of the LLM end to end yet. See "Next steps".
 
 ## Run it
@@ -133,9 +133,11 @@ I tested it by hand before publishing: 30 varied questions (different phrasings,
 
 **Not yet verified:** the `Dockerfile`, `render.yaml` and the Vercel steps have not been run (Docker is not installed on the author's machine and no hosting account was used). The GitHub Actions workflow ran once and failed because of a YAML mistake, which is fixed; check its result on the Actions tab.
 
-## Price data (Thane)
+## Price data (Mumbai and the wider MMR)
 
-`knowledge/thane_price_snapshot.md` holds a dated snapshot of Thane prices: the Anarock figure (via Business Today) and Square Yards asking prices and registered-sale averages for a few areas, read by hand on 15 December 2026. Each figure says whether it is an asking price or a registered price. Prices go stale quickly, so the file must be updated by hand with a new date.
+Dated price snapshots, one file per region, in `knowledge/`: `mumbai_city_price_snapshot.md`, `thane_price_snapshot.md`, `navi_mumbai_price_snapshot.md`, `kalyan_dombivli_price_snapshot.md`, `vasai_virar_mira_bhayandar_price_snapshot.md` and `panvel_and_outer_mmr_price_snapshot.md` (which also covers Taloja, Badlapur, Ambernath, Bhiwandi, Palghar, Boisar, Karjat and Khopoli). `mmr_area_price_comparison.md` puts every area side by side and shows what a 650 sq ft 2 BHK costs in each, so questions like "Vasai-Virar or Kalyan under 60 lakh?" work.
+
+The figures are asking prices (and some registered-sale averages) taken from Square Yards, HomeBazaar, Housing.com and news reports in 2026. The sources disagree and their dates run from December 2025 to September 2026, so each area is given as a range with its source. The Thane file was read by hand on 15 December 2026; the others came from a web search on 16 December 2026 and were not checked page by page. Alibag is not covered because no reliable figures were found. Prices go stale quickly, so these files must be updated by hand with a new date.
 
 ### Cost calculator (`rag/costs.py`)
 

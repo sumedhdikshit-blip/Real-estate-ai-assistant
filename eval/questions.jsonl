@@ -57,3 +57,22 @@
 {"q": "How do I file a complaint against a builder?", "docs": ["builder_delay_and_remedies", "rera"]}
 {"q": "Can an NRI buy a flat in Mumbai?", "docs": ["nri_buyers_and_tds"]}
 {"q": "Who deducts 1% TDS when I buy a flat above 50 lakh?", "docs": ["nri_buyers_and_tds"]}
+{"q": "What is the price per sq ft in Vashi?", "docs": ["navi_mumbai_price_snapshot"]}
+{"q": "How much is a flat in Kharghar?", "docs": ["navi_mumbai_price_snapshot"]}
+{"q": "Property rates in Airoli and Nerul", "docs": ["navi_mumbai_price_snapshot"]}
+{"q": "What is the rate in Dombivli?", "docs": ["kalyan_dombivli_price_snapshot"]}
+{"q": "How much does a 2BHK cost in Kalyan?", "docs": ["kalyan_dombivli_price_snapshot"]}
+{"q": "Flat prices in Mira Road and Bhayandar", "docs": ["vasai_virar_mira_bhayandar_price_snapshot"]}
+{"q": "What is the price per sq ft in Virar?", "docs": ["vasai_virar_mira_bhayandar_price_snapshot"]}
+{"q": "How much is a flat in Vasai?", "docs": ["vasai_virar_mira_bhayandar_price_snapshot"]}
+{"q": "What are property prices in Panvel?", "docs": ["panvel_and_outer_mmr_price_snapshot"]}
+{"q": "Rates in Badlapur and Ambernath", "docs": ["panvel_and_outer_mmr_price_snapshot"]}
+{"q": "Is Taloja cheaper than New Panvel?", "docs": ["panvel_and_outer_mmr_price_snapshot"]}
+{"q": "What is the rate per sq ft in Powai?", "docs": ["mumbai_city_price_snapshot"]}
+{"q": "How expensive is Bandra West compared to Borivali?", "docs": ["mumbai_city_price_snapshot"]}
+{"q": "Price per sq ft in Mulund and Ghatkopar", "docs": ["mumbai_city_price_snapshot"]}
+{"q": "What do flats cost in Worli?", "docs": ["mumbai_city_price_snapshot", "mmr_pricing_and_benchmarks"]}
+{"q": "Which is cheaper, Kalyan or Vasai-Virar?", "docs": ["mmr_area_price_comparison"]}
+{"q": "Compare prices in Kharghar and Panvel", "docs": ["mmr_area_price_comparison"]}
+{"q": "Cheapest areas in MMR to buy a flat", "docs": ["mmr_area_price_comparison"]}
+{"q": "Best area under 60 lakh in Mumbai region", "docs": ["mmr_area_price_comparison"]}
