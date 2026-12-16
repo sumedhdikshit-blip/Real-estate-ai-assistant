@@ -74,3 +74,77 @@ def test_assistant_uses_the_calculation(retriever):
     result = Assistant(retriever, llm, rates=rates).answer("What will a 2 Cr flat actually cost me in Mumbai?")
     assert result["sources"][0]["name"].startswith("Cost calculation (computed by code)")
     assert "Stamp duty" in llm.calls[0][0]["content"]
+
+
+def test_emi_question_treats_the_amount_as_the_loan():
+    text = calc_chunk("EMI on 1 crore loan?", rates=rates).text
+    assert "86,782" in text and "assumed" in text
+    text = calc_chunk("EMI for 50 lakh loan at 9% for 15 years", rates=rates).text
+    assert "9%" in text and "15 years" in text and "assumed" not in text
+
+
+def test_emi_for_a_flat_price_still_gives_the_full_cost():
+    assert "Ready flat" in calc_chunk("what will the emi be on a 2 Cr flat", rates=rates).text
+
+
+def test_follow_up_uses_the_amount_from_the_rewritten_question(retriever):
+    class Rewriter(FakeLLM):
+        def complete(self, messages, **kw):
+            self.calls.append(messages)
+            return "EMI for a 1 crore loan at 9% for 15 years" if "Last message" in messages[-1]["content"] else "ok"
+    hist = [{"role": "user", "content": "EMI on 1 crore loan?"}, {"role": "assistant", "content": "86,782"}]
+    result = Assistant(retriever, Rewriter(), rates=rates).answer("what about at 9% for 15 years?", hist)
+    assert result["sources"][0]["name"].startswith("Cost calculation")
+
+
+def test_fair_price_check_compares_with_the_area_range():
+    text = calc_chunk("Broker quotes 2.5 Cr for 650 sq ft in Andheri West. Is that fair?", rates=rates).text
+    assert "38,462" in text
+    assert "inside the listed range" in text or "above the top" in text
+    assert "saleable" in text and "negotiate" in text
+
+
+def test_fair_price_above_range_is_flagged():
+    text = calc_chunk("Is 3 Cr for 500 sq ft in Dahisar a fair price?", rates=rates).text   # 60,000 vs 16,000-22,000
+    assert "above the top" in text
+
+
+def test_fair_price_without_a_known_area_asks_for_it():
+    assert "Ask which locality" in calc_chunk("is 1 Cr for 500 sq ft fair?", rates=rates).text
+
+
+def test_buy_vs_rent_is_computed_and_labelled():
+    text = calc_chunk("Should I rent or buy a 1.2 Cr flat in Thane if I stay only 4 years?", rates=rates).text
+    assert "Break-even" in text and "4 years" in text and "unverified" in text
+    assert "Loan still owed" in text
+
+
+def test_buy_vs_rent_break_even_rises_with_a_shorter_stay():
+    import re
+    def per_year(y):
+        t = calc_chunk(f"rent or buy a 1 Cr flat in Mumbai, stay {y} years", rates=rates).text
+        return float(re.search(r"or ([\d.]+)% a year", t).group(1))
+    assert per_year(3) > per_year(10)
+
+
+def test_all_in_cost_of_a_flat_is_a_forward_calculation_but_all_in_budget_is_reverse():
+    assert "largest agreement value" not in calc_chunk("What is the all-in cost of a 2 Cr ready flat in Mumbai?", rates=rates).text
+    assert "Ready flat with OC: stamp duty" in calc_chunk("What is the all-in cost of a 2 Cr ready flat in Mumbai?", rates=rates).text
+    assert "largest agreement value" in calc_chunk("2 Cr all in, what can I buy?", rates=rates).text
+    assert "largest agreement value" in calc_chunk("my budget is 2 Cr", rates=rates).text
+
+
+def test_plain_rupee_amounts_are_understood():
+    assert parse_amount("flat of ₹2,00,00,000") == 20_000_000
+    assert parse_amount("Rs 85,00,000 flat") == 8_500_000
+    assert parse_amount("2 Cr or ₹3,00,00,000") == 20_000_000      # units win over plain numbers
+    assert calc_chunk("cost of a ₹2,00,00,000 flat in Mumbai", rates=rates) is not None
+
+
+def test_emi_amount_is_the_loan_unless_it_names_a_flat_price():
+    emi_of = lambda q: calc_chunk(q, rates=rates).text
+    assert "EMI calculation done by code" in emi_of("EMI on a 50 lakh home loan")
+    assert "EMI calculation done by code" in emi_of("emi for loan of 80 lakh")
+    assert "EMI calculation done by code" in emi_of("EMI on 1 crore")
+    assert "Ready flat with OC" in emi_of("EMI on the loan for a 2 Cr flat in Thane")
+    assert "Ready flat with OC" in emi_of("what will the emi be on a 2 Cr flat")

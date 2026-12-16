@@ -10,7 +10,7 @@
 // ─────────────────────────────────────────────
 // CONFIGURATION
 // ─────────────────────────────────────────────
-const API_BASE = ""; // same address as the page; set e.g. "http://localhost:8000" if you host the page elsewhere
+const API_BASE = (window.PROPAI_API_BASE || "").replace(/\/$/, ""); // "" = same address as the page; set in config.js when the API is hosted elsewhere
 
 // ─────────────────────────────────────────────
 // DOM REFERENCES
@@ -106,13 +106,15 @@ async function sendMessage(text) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         question: question,
-        chat_history: chatHistory.slice(-10) // Send last 10 messages for context
+        chat_history: chatHistory.slice(-10).map(m => ({ role: m.role, content: m.content.slice(0, 600) })) // last 10 messages, each shortened
       })
     });
 
     if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.detail || "Server error");
+      // Friendly messages instead of raw server text
+      if (response.status === 429) throw new Error("You are asking too fast. Please wait a minute and try again.");
+      if (response.status === 422) throw new Error("Please type a question between 1 and 500 characters.");
+      throw new Error("Something went wrong on the server. Please try again in a moment.");
     }
 
     const data = await response.json();
@@ -182,7 +184,7 @@ function appendAIMessage(answer, sources, model, mode, disclaimer) {
   ` : "";
 
   const notes = {
-    extractive: "The language model is off, so these are passages from the knowledge base.",
+    extractive: "The AI model is busy or off, so these are passages from the knowledge base. Try again in a minute for a written answer.",
     out_of_scope: "Outside my knowledge base, so no answer was generated."
   };
   const modeNote = notes[mode] ? `<div class="mode-note">${notes[mode]}</div>` : "";
@@ -222,7 +224,7 @@ function appendErrorMessage(msg) {
     <div class="avatar ai"><i class="ph-bold ph-warning"></i></div>
     <div class="bubble error">
       <strong>Error:</strong> ${escapeHtml(msg)}
-      <br><small>Make sure the FastAPI server is running on port 8000.</small>
+      <br><small>If this keeps happening, the server may be starting up or offline.</small>
     </div>
   `;
   chatMessages.appendChild(row);
@@ -301,29 +303,58 @@ function escapeHtml(text) {
 }
 
 /**
- * Basic markdown → HTML formatter for AI responses.
- * Converts **bold**, bullet lists, and newlines.
+ * Small markdown renderer for AI answers: headings, tables, bullet and numbered lists,
+ * **bold**, *italic* and [n] citations. The text is HTML-escaped first, so model output
+ * can never inject HTML or scripts.
  */
 function formatAnswer(text) {
-  // Escape first: model output must never be able to inject HTML or scripts.
-  return escapeHtml(text)
-    // Citations like [1] → small superscript number
+  const inline = (t) => t
     .replace(/\[(\d+)\]/g, '<sup class="cite">$1</sup>')
-    // Bold: **text** → <strong>
-    .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-    // Bullet points
-    .replace(/^[-•]\s+(.+)$/gm, "<li>$1</li>")
-    // Wrap consecutive <li> in <ul>
-    .replace(/(<li>.*<\/li>\n?)+/gs, match => `<ul>${match}</ul>`)
-    // Numbered lists
-    .replace(/^\d+\.\s+(.+)$/gm, "<li>$1</li>")
-    // Paragraph breaks (double newline)
-    .replace(/\n{2,}/g, "</p><p>")
-    // Single newline
-    .replace(/\n/g, "<br>")
-    // Wrap in paragraph
-    .replace(/^(?!<[uop])/m, "<p>")
-    + "</p>";
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, "$1<em>$2</em>");
+  const cells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  const isRule = (line) => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(line);
+
+  const lines = escapeHtml(text).replace(/\r/g, "").split("\n");
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { i++; continue; }
+
+    if (line.includes("|") && i + 1 < lines.length && isRule(lines[i + 1])) {   // table
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && lines[i].includes("|") && lines[i].trim()) rows.push(cells(lines[i++]));
+      out.push('<div class="table-wrap"><table><thead><tr>' + head.map(c => `<th>${inline(c)}</th>`).join("") +
+        "</tr></thead><tbody>" + rows.map(r => "<tr>" + r.map(c => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") +
+        "</tbody></table></div>");
+      continue;
+    }
+    const heading = line.match(/^#{1,4}\s+(.*)$/);
+    if (heading) { out.push(`<h4>${inline(heading[1])}</h4>`); i++; continue; }
+
+    const bullet = /^\s*[-•*]\s+/, numbered = /^\s*\d+[.)]\s+/;
+    if (bullet.test(line) || numbered.test(line)) {                               // list
+      const tag = bullet.test(line) ? "ul" : "ol", re = tag === "ul" ? bullet : numbered;
+      const items = [];
+      while (i < lines.length && re.test(lines[i])) {
+        let item = lines[i++].replace(re, "");
+        while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !bullet.test(lines[i]) && !numbered.test(lines[i])) item += " " + lines[i++].trim();
+        items.push(item);
+      }
+      out.push(`<${tag}>` + items.map(t => `<li>${inline(t)}</li>`).join("") + `</${tag}>`);
+      continue;
+    }
+    const para = [];                                                              // paragraph
+    while (i < lines.length && lines[i].trim() && !/^#{1,4}\s/.test(lines[i]) && !bullet.test(lines[i]) &&
+           !numbered.test(lines[i]) && !(lines[i].includes("|") && i + 1 < lines.length && isRule(lines[i + 1]))) {
+      para.push(inline(lines[i++].trim()));
+    }
+    out.push(`<p>${para.join("<br>")}</p>`);
+  }
+  return out.join("");
 }
 
 /** Clear all chat messages and history */

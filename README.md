@@ -32,17 +32,17 @@ question ──► (rewrite follow-ups) ──► vector search + BM25 keyword s
 
 ## Results
 
-Measured on a small hand-written test set (41 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
+Measured on a small hand-written test set (51 on-topic and 8 off-topic questions, `eval/questions.jsonl`). Re-run with `python -m eval.run_eval`.
 
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
-| Keyword only (BM25) | 76% | 93% | 0.83 |
-| Vector only | 68% | 88% | 0.76 |
-| **Hybrid (RRF)** | 73% | **93%** | 0.82 |
+| Keyword only (BM25) | 86% | 96% | 0.91 |
+| Vector only | 71% | 88% | 0.78 |
+| **Hybrid (RRF)** | 84% | **96%** | 0.89 |
 
 - `hit@4` is the one that matters most: it is the share of questions where a correct passage reached the LLM.
-- All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. The prompt tells the model to say "I don't have that information" in that case, but I have not tested that with a live model yet. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
-- Honest reading: the set is small and written by the author, and the knowledge base is small (81 chunks), so keyword search is already strong. Adding the new price documents lowered every score a little (they share words with older documents), and plain keyword search is now marginally ahead of hybrid on MRR. Hybrid still ties it at `hit@4`. Two questions still miss because the question and the document use different words (for example "finance" and "lend").
+- All on-topic questions are answered, and 7 of 8 off-topic questions are refused before the LLM is called. The one that gets through ("weather in Mumbai today") matches the Thane price document on place and time words. With the live model (Groq, `openai/gpt-oss-20b`) it answers "I don't have that information" and shows no sources; without a key you would see passages. The refusal rule was tuned on this same set, so treat these numbers as optimistic.
+- Honest reading: the set is small and written by the author, and the knowledge base is small (92 chunks), so keyword search is already strong. Hybrid and keyword search tie at `hit@4`; vector-only search is clearly weakest here, because the questions share many exact terms with the documents. **Caution:** after seeing two misses I reworded the matching knowledge passages (they used "lend" where people say "finance", and so on), which lifted hybrid from 90% to 96%. That is a real content fix, but it also means the set is no longer a blind test, so treat 96% as optimistic. I did not change the test questions. The questions that still miss are listed in `eval/results.md`; they are cases where the question and the document use different words.
 - I have **not** measured answer quality (faithfulness) of the LLM end to end yet. See "Next steps".
 
 ## Run it
@@ -61,7 +61,7 @@ The first start downloads the embedding model (about 90 MB) and builds the index
 python -m rag.ingest          # rebuild the index after editing knowledge/
 python -m rag.ingest --web    # optionally also download the pages in knowledge/sources.json
 python -m eval.run_eval       # retrieval evaluation
-python -m pytest              # 55 tests, no internet or API key needed
+python -m pytest              # 73 tests, no internet or API key needed
 ```
 
 ## API
@@ -80,13 +80,38 @@ python -m pytest              # 55 tests, no internet or API key needed
 
 `mode` is `llm`, `extractive` (model unavailable) or `out_of_scope`. `POST /search` returns the retrieved chunks with their scores, which helps to see why an answer was given.
 
+## Reliability (free-tier Groq)
+
+Groq's free tier limits tokens per minute for each model. The app tries `openai/gpt-oss-20b`, then `openai/gpt-oss-120b`, then `qwen/qwen3.8-27b` (set `GROQ_MODELS` to change this), and shows the model that actually answered. Identical questions are answered from a one-hour in-memory cache. If every model is busy, the page shows the matching knowledge passages instead of an error, and says so. Each visitor is limited to 20 questions a minute. Heavy traffic would still need a paid Groq plan.
+
+I tested it by hand before publishing: 30 varied questions (different phrasings, Hinglish, typos, off-topic, injection), every starter button, a six-question chat with follow-ups, a phone-sized screen (no sideways scrolling; wide tables scroll inside their box), 8 simultaneous visitors, a 500 versus 501 character question, bad JSON and the rate limit. That testing found and fixed: a long answer making the next follow-up fail, `₹2,00,00,000`-style amounts not being understood, curly quotes and 【1】 citations from the model, "EMI on the loan for a 2 Cr flat" using the wrong amount, and rate-limit errors that made users wait about a minute.
+
+## End-to-end answer check
+
+`python -m eval.run_answers` (needs a Groq key) asks 13 questions through the whole pipeline (retrieval, calculator and the real model) and checks the answers for required and forbidden words, and that off-topic questions and a prompt-extraction attempt are refused. The last run passed all 13 after I fixed two things it found: "all-in cost of a 2 Cr flat" was wrongly treated as a budget, and two checks were too strict about number formats. These are keyword checks, so a pass does not prove an answer is good, and the model can vary from run to run. Results are written to `eval/answers_results.md`.
+
+## Deploying
+
+**Recommended: the API on Render (Docker), the page on Vercel (optional).**
+
+1. Merge the branch into `main`, then create a Render account, choose New > Blueprint, and select this repo (`render.yaml`). Paste your `GROQ_API_KEY` in the Render dashboard (never in the repo). Render builds the `Dockerfile`, which downloads the embedding model and builds the index at build time. The page is served by the API too, so this alone is a working public app.
+2. *Optional, to also have a Vercel address:* import the same repo in Vercel, set **Root Directory** to `frontend` and Framework to "Other". Put the Render address in `frontend/config.js` (`window.PROPAI_API_BASE = "https://....onrender.com"`) and set `ALLOWED_ORIGINS` on Render to the Vercel address. Without that setting the browser blocks the calls (CORS), which is intended.
+
+**Why the API is not on Vercel itself:** its serverless functions have a size limit of about 250 MB and short time limits, and this app needs onnxruntime, numpy, FAISS and a roughly 90 MB embedding model. I measured about 170 MB of Python packages before the model, so it would be at the edge. I did not try it.
+
+**Known limits of the free tier:** Render's free service has 512 MB of memory (may be too small for the model; if the service crashes, use a paid instance or Hugging Face Spaces) and it sleeps when idle, so the first request after a pause can take a minute. The rate limit trusts the host's proxy headers so each visitor is limited separately.
+
+**Not yet verified:** the `Dockerfile`, `render.yaml` and the Vercel steps have not been run (Docker is not installed on the author's machine and no hosting account was used). The GitHub Actions workflow ran once and failed because of a YAML mistake, which is fixed; check its result on the Actions tab.
+
 ## Price data (Thane)
 
 `knowledge/thane_price_snapshot.md` holds a dated snapshot of Thane prices: the Anarock figure (via Business Today) and Square Yards asking prices and registered-sale averages for a few areas, read by hand on 15 December 2026. Each figure says whether it is an asking price or a registered price. Prices go stale quickly, so the file must be updated by hand with a new date.
 
 ### Cost calculator (`rag/costs.py`)
 
-Questions such as "What will a 2 Cr flat actually cost me?" are worked out in plain code, not by the language model: stamp duty, registration, GST, builder extras or brokerage, the RBI loan limit, EMI (8.5%, 20 years), TDS, and a reverse calculation from an all-in budget. The model is only handed the finished numbers and told to quote them. Place decides the stamp duty (Mumbai 6%, Thane and the rest of MMR 7%), and the answer says when the place was assumed. The rates were supplied by the project owner and are **not verified**. Maharashtra stamp duty, cess and the women's concession have changed before, so check them against the registration department before relying on this.
+Questions such as "What will a 2 Cr flat actually cost me?" are worked out in plain code, not by the language model: stamp duty, registration, GST, builder extras or brokerage, the RBI loan limit, EMI (8.5%, 20 years by default; "EMI on 1 crore loan at 9% for 15 years" also works), TDS, and a reverse calculation from an all-in budget. The model is only handed the finished numbers and told to quote them. Place decides the stamp duty (Mumbai 6%, Thane and the rest of MMR 7%), and the answer says when the place was assumed. The rates were supplied by the project owner and are **not verified**. Maharashtra stamp duty, cess and the women's concession have changed before, so check them against the registration department before relying on this.
+
+The same module also does a **fair-price check** ("broker quotes 2.5 Cr for 650 sq ft in Andheri West, fair?": price per sq ft against the area's range, plus the carpet-rate if the quote is on saleable area) and a **buy-versus-rent** comparison (cash out, loan still owed, and the price rise needed to break even). The rental yield used there (3.5%) is an unverified default and is stated in every answer.
 
 `knowledge/mmr_pricing_and_benchmarks.md` holds the unverified rules of thumb (loading factors, floor rise, typical flat sizes, yields, transit projects).
 

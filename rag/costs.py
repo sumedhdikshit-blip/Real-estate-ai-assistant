@@ -35,6 +35,17 @@ INTENT_WORDS = ["cost", "all in", "allin", "stamp", "registration", "emi", "tota
 REVERSE_WORDS = ["all in", "allin", "including everything", "including all", "inclusive", "final budget",
                  "total budget", "max budget", "my budget", "budget is", "budget of"]
 
+AREA = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:sq\.?\s*ft|sqft|sft|square\s*feet|square\s*foot)", re.I)
+FAIR_WORDS = ["fair", "overpriced", "over priced", "reasonable", "worth", "good price", "good deal", "quote", "quoting",
+              "asking", "negotiat", "expensive", "cheap", "market rate", "overcharg"]
+LOADING = (1.30, 1.45)    # saleable area is about 1.30 to 1.45 times carpet
+RESALE_DISCOUNT = (5, 10)  # typical room to negotiate on resale, %
+
+BUYRENT = re.compile(r"rent\w*\s+(?:or|vs\.?|versus)\s+buy|buy\w*\s+(?:or|vs\.?|versus)\s+rent|rent\s+instead|renting\s+vs|buy\s+vs", re.I)
+DEFAULT_YIELD = 3.5       # % gross rental yield used when none is given (unverified)
+SELL_COST = 1.0           # % brokerage when selling, simple assumption
+
+RUPEES = re.compile(r"(?:₹|rs\.?|inr|rupees)\s*(\d[\d,]{5,})", re.I)
 AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|lac|l)\b", re.I)
 
 
@@ -42,7 +53,8 @@ def parse_amount(text: str) -> int | None:
     """'2 Cr' -> 20000000, '85 lakh' -> 8500000. First amount in the text."""
     m = AMOUNT.search(text.replace(",", ""))
     if not m:
-        return None
+        plain = RUPEES.search(text)  # "₹2,00,00,000" or "Rs 85,00,000"
+        return int(plain.group(1).replace(",", "")) if plain else None
     n, unit = float(m.group(1)), m.group(2).lower()
     return round(n * (10_000_000 if unit.startswith("cr") else 100_000))
 
@@ -118,15 +130,35 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     text = " ".join(t for t in texts if t)
     amount = parse_amount(text)
     low = text.lower().replace("-", " ")
-    if not amount or not any(w in low for w in INTENT_WORDS):
+    if not amount or not (any(w in low for w in INTENT_WORDS + FAIR_WORDS) or BUYRENT.search(text)):
         return None
+
+    if BUYRENT.search(text):
+        y = re.search(r"(\d+)\s*(?:years?|yrs?)\b", low)
+        return _buy_vs_rent_chunk(amount, int(y.group(1)) if y else 5, text, rates)
+
+    area_m = AREA.search(text.replace(",", ""))
+    if area_m and any(w in low for w in FAIR_WORDS):
+        return _fair_price_chunk(amount, float(area_m.group(1)), text, rates)
+
+    if re.search(r"\bemi\b", low):
+        # "EMI on a 50 lakh home loan" / "loan of 50 lakh" / "EMI on 1 crore": the amount is the loan.
+        # "EMI on the loan for a 2 Cr flat": the amount is the flat price, so show the full cost with its loan.
+        amount_is_loan = re.search(r"(?:cr|crores?|lakhs?|lacs?|\d)\s*(?:rupees\s*)?(?:home\s+|housing\s+)?loan", low) \
+            or re.search(r"loan\s+(?:of|for|amount)?\s*[₹rs. ]*\d", low)
+        names_a_flat = any(w in low for w in ("flat", "property", "house", "apartment"))
+        if amount_is_loan or not names_a_flat:
+            return _emi_chunk(amount, low)
 
     other = _looks_like_other_mmr(text, rates)
     assumed = other is None
     other = bool(other)
     stamp_label = f"{STAMP_OTHER_MMR if other else STAMP_MUMBAI:g}%"
     where = "Thane / Navi Mumbai / other MMR" if other else "Mumbai (BMC limits)"
-    reverse = any(w in low for w in REVERSE_WORDS)
+    # "all in cost of a 2 Cr flat" asks for the cost of a flat; "2 Cr all in" or "budget is 2 Cr" is a budget.
+    asks_cost = re.search(r"all in (cost|price|expense|amount|charges)", low) is not None
+    reverse = any(w in low for w in REVERSE_WORDS if w not in ("all in", "allin")) or (
+        any(w in low for w in ("all in", "allin")) and not asks_cost)
     lines = [f"Cost calculation done by code, not by the language model. Place: {where}"
              + (" (assumed, because none was named; Thane and Navi Mumbai use 7%)" if assumed else "")
              + f". Stamp duty {stamp_label} (1% less for a sole female buyer), registration "
@@ -162,3 +194,76 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     return Chunk(id="calc#1", doc_id="calc", title="Cost calculation (computed by code)", section="All-in cost",
                  text="\n".join(lines), source="costs.py",
                  description="All-in cost, EMI and TDS worked out in code from owner-supplied rates")
+
+
+def _emi_chunk(loan: float, low: str) -> Chunk:
+    """The user asked about the EMI of a loan amount: treat the amount as the loan itself."""
+    rate_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)", low)
+    year_m = re.search(r"(\d+)\s*(?:years?|yrs?|y)\b", low)
+    rate = float(rate_m.group(1)) if rate_m else INTEREST
+    years = int(year_m.group(1)) if year_m else YEARS
+    e = emi(loan, rate, years)
+    total = e * years * 12
+    said = []
+    if not rate_m: said.append(f"interest {INTEREST}% assumed")
+    if not year_m: said.append(f"{YEARS} years assumed")
+    text = (f"EMI calculation done by code, not by the language model. Loan amount {money(loan)}, interest {rate:g}% a year, "
+            f"{years} years" + (f" ({'; '.join(said)})" if said else "") + f". EMI about {inr(round(e))} rupees a month. "
+            f"Total paid over the loan about {money(total)}, of which interest is about {money(total - loan)}. "
+            "The real rate depends on the bank and your credit profile: confirm with the lender.")
+    return Chunk(id="calc#2", doc_id="calc", title="Cost calculation (computed by code)", section="EMI",
+                 text=text, source="costs.py", description="EMI worked out in code")
+
+
+def _fair_price_chunk(price: float, sqft: float, text: str, rates: Rates | None) -> Chunk:
+    """Compare a quoted price with the area's range. Price and area basis come from the user."""
+    psf = price / sqft
+    lines = [f"Fair-price check done by code, not by the language model. Quoted price {money(price)} for {inr(round(sqft))} sq ft "
+             f"is about {inr(round(psf))} rupees per sq ft."]
+    rows = rates.find(text) if rates else []
+    if rows:
+        for r in rows[:2]:
+            lo, hi = r.low, r.high
+            if psf < lo: verdict = f"below the listed range, by about {round((lo - psf) / lo * 100)}%"
+            elif psf > hi: verdict = f"above the top of the listed range, by about {round((psf - hi) / hi * 100)}%"
+            else: verdict = f"inside the listed range ({round((psf - lo) / (hi - lo) * 100)}% of the way from low to high)"
+            lines.append(f"- {r.locality}: unverified list range {inr(lo)} to {inr(hi)}{'+' if r.open_ended else ''} per sq ft, so this is {verdict}.")
+        lines.append(f"If the quoted area is saleable (super built-up) and not RERA carpet area, the carpet rate would be about "
+                     f"{inr(round(psf * LOADING[0]))} to {inr(round(psf * LOADING[1]))} per sq ft (loading {LOADING[0]} to {LOADING[1]} times). "
+                     f"Ask which basis the quote uses before comparing.")
+    else:
+        lines.append("No area from the rate list was named, so there is nothing to compare with. Ask which locality it is.")
+    lines.append(f"On a resale flat there is often room to negotiate {RESALE_DISCOUNT[0]}% to {RESALE_DISCOUNT[1]}% below asking, "
+                 f"which here would be about {money(price * (1 - RESALE_DISCOUNT[1] / 100))} to {money(price * (1 - RESALE_DISCOUNT[0] / 100))}. "
+                 "This is a rule of thumb, not a guarantee. Compare with recent registered sales on the IGR Index II records before agreeing.")
+    return Chunk(id="calc#3", doc_id="calc", title="Cost calculation (computed by code)", section="Fair price check",
+                 text="\n".join(lines), source="costs.py", description="Price per sq ft compared with the area range, in code")
+
+
+def _buy_vs_rent_chunk(price: float, years: int, text: str, rates: Rates | None) -> Chunk:
+    """Cash comparison of buying a ready flat with a loan versus renting an equal flat for `years`."""
+    other = bool(_looks_like_other_mmr(text, rates))
+    f = forward(price, other, ready=True)
+    loan, e, ltv = f["loan"], f["emi"], f["ltv"]
+    n, k, r = YEARS * 12, min(years, YEARS) * 12, INTEREST / 1200
+    balance = loan * ((1 + r) ** n - (1 + r) ** k) / ((1 + r) ** n - 1)
+    one_time = f["stamp_amt"] + f["reg"] + price * 0.015            # stamp, registration, 1.5% brokerage
+    down = price - loan
+    cash_buy = down + one_time + e * k
+    rent_month = price * DEFAULT_YIELD / 100 / 12
+    cash_rent = rent_month * 12 * years
+    p_end = (cash_buy - cash_rent) + balance + price * SELL_COST / 100   # sale price that makes buying break even
+    growth = (p_end / price - 1) * 100
+    per_year = ((p_end / price) ** (1 / years) - 1) * 100
+    lines = [f"Buy-versus-rent check done by code, not by the language model. Flat price {money(price)}, stay {years} years, ready flat, "
+             f"loan {ltv}% of price ({money(loan)}) at {INTEREST}% for {YEARS} years, EMI about {inr(round(e))} rupees a month.",
+             f"Buying: down payment {money(down)} plus one-time costs about {money(one_time)} (stamp duty, registration, brokerage) plus "
+             f"EMIs of {money(e * k)} over {years} years. Cash out about {money(cash_buy)}. Loan still owed after {years} years about {money(balance)}.",
+             f"Renting an equal flat: rent about {inr(round(rent_month))} rupees a month, assuming a {DEFAULT_YIELD}% gross rental yield "
+             f"(an unverified guess; real rent in the area may differ) and no yearly rent rise. Cash out about {money(cash_rent)}.",
+             f"Break-even: after {years} years the flat must sell for about {money(p_end)} (a rise of about {growth:.0f}%, or {per_year:.1f}% a year) "
+             f"for buying to match renting in cash, after repaying the loan and {SELL_COST:g}% selling brokerage. This ignores what the "
+             f"down payment could earn if invested, tax benefits on the loan, and rent rises, so it is only a rough guide.",
+             "Short stays (under about 5 years) usually favour renting because of the one-time costs. No future price rise or rent is guaranteed."]
+    return Chunk(id="calc#4", doc_id="calc", title="Cost calculation (computed by code)", section="Buy versus rent",
+                 text="\n".join(lines), source="costs.py", description="Buy versus rent cash comparison, in code")

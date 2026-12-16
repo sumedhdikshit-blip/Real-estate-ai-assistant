@@ -47,3 +47,13 @@
 {"q": "How many flat sales were registered in Majiwada?", "docs": ["thane_price_snapshot"]}
 {"q": "What is the last flat sold in Thane?", "docs": ["thane_price_snapshot"]}
 {"q": "How much have Thane prices risen in the last three years?", "docs": ["thane_price_snapshot"]}
+{"q": "How much bigger is saleable area than RERA carpet area?", "docs": ["mmr_pricing_and_benchmarks", "carpet_built_up_super_built_up"]}
+{"q": "How much extra does a sea view flat cost?", "docs": ["mmr_pricing_and_benchmarks"]}
+{"q": "What rental yield can I expect in South Mumbai?", "docs": ["mmr_pricing_and_benchmarks"]}
+{"q": "Which areas benefit from the Atal Setu sea link?", "docs": ["mmr_pricing_and_benchmarks"]}
+{"q": "How much do builders charge per floor above the fifth?", "docs": ["mmr_pricing_and_benchmarks"]}
+{"q": "What is the usual size of a 2 BHK in Thane?", "docs": ["mmr_pricing_and_benchmarks"]}
+{"q": "What can I do if the builder is two years late giving possession?", "docs": ["builder_delay_and_remedies"]}
+{"q": "How do I file a complaint against a builder?", "docs": ["builder_delay_and_remedies", "rera"]}
+{"q": "Can an NRI buy a flat in Mumbai?", "docs": ["nri_buyers_and_tds"]}
+{"q": "Who deducts 1% TDS when I buy a flat above 50 lakh?", "docs": ["nri_buyers_and_tds"]}
