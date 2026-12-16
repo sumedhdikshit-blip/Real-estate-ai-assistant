@@ -4,6 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>PropAI — Real Estate Assistant</title>
+  <meta name="description" content="Ask about RERA, stamp duty, home loans and flat prices in Mumbai. Answers cite their sources, costs are worked out in code, and it says so when it does not know."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="PropAI: a Mumbai real estate assistant that shows its sources"/>
+  <meta property="og:description" content="RAG assistant for flat buyers. Costs, EMI and fair-price checks are calculated in code, every answer cites its sources, and it refuses to guess."/>
+  <meta property="og:image" content="https://propai-fri4.onrender.com/og.png"/>
+  <meta property="og:image:width" content="1200"/>
+  <meta property="og:image:height" content="630"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:image" content="https://propai-fri4.onrender.com/og.png"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Cpath d='M16 50V22l16-10 16 10v28H38V36H26v14z' fill='%23c9a84c'/%3E%3C/svg%3E"/>
+  <script>try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("propai-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
   <link rel="stylesheet" href="style.css" />
   <!-- Google Fonts: Playfair Display (luxury serif) + DM Sans (clean body) -->
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
@@ -72,6 +83,9 @@
         <h1>Real Estate <span>Assistant</span></h1>
         <p>Answers from a curated knowledge base · cites its sources</p>
       </div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch between dark and light mode" title="Switch between dark and light mode">
+        <i class="ph-bold ph-sun" id="themeIcon"></i>
+      </button>
     </header>
 
     <!-- Chat messages container -->
