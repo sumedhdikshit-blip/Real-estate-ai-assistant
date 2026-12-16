@@ -62,7 +62,7 @@ Measured on a small hand-written test set (72 on-topic and 8 off-topic questions
 
 | Method | hit@1 | hit@4 | MRR |
 |---|---|---|---|
-| Keyword only (BM25) | 79% | 93% | 0.84 |
+| Keyword only (BM25) | 78% | 93% | 0.84 |
 | Vector only | 71% | 88% | 0.78 |
 | **Hybrid (RRF)** | 81% | **97%** | 0.88 |
 
