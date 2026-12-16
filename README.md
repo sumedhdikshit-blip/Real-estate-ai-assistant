@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/sumedhdikshit-blip/Real-estate-ai-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/sumedhdikshit-blip/Real-estate-ai-assistant/actions/workflows/ci.yml)
 
-PropAI answers questions about Indian real estate (RERA, carpet vs built-up area, stamp duty, home loans, documents, buying steps) **from a knowledge base, with citations**. If the answer is not in the knowledge base, it says so instead of guessing.
+PropAI answers questions about real estate in Mumbai and the wider Mumbai Metropolitan Region (RERA, carpet vs built-up area, stamp duty, home loans, documents, buying steps) **from a knowledge base, with citations**. If the answer is not in the knowledge base, it says so instead of guessing.
 
 **Live demo:** https://propai-fri4.onrender.com (free server: the first visit after a quiet period can take about a minute to wake up, and the page says so while it waits). Dark and light mode, top-right.
 
@@ -179,6 +179,7 @@ tests/                 unit and API tests
 - Measure answer faithfulness with an LLM judge or a manual check on 30 answers.
 - Add a reranker (cross-encoder) and compare it in `eval/`.
 - Add more documents, and state-wise stamp duty tables with the date they were checked.
+- Extend beyond the MMR to other Indian cities (Pune, Bengaluru, Delhi NCR, Hyderabad and more), with city-wise price data and each state's stamp duty rules.
 - Streaming answers, Hindi and Marathi questions, and a property price estimate feature.
 
 ## Author
