@@ -1,8 +1,11 @@
 ---
 title: Property terms glossary
-description: Short meanings of common property words such as FSI, OC, TDR and freehold
+description: Short meanings of common property words such as MMR, MMRDA, FSI, OC, TDR and freehold
 ---
 # Property terms glossary
+
+## MMR and MMRDA
+MMR means the Mumbai Metropolitan Region. It is the area around Mumbai that is planned together: Greater Mumbai, Thane, Navi Mumbai, Kalyan-Dombivli, Ulhasnagar, Bhiwandi, Mira-Bhayandar, Vasai-Virar and Panvel, plus the towns and villages around them. MMRDA is the Mumbai Metropolitan Region Development Authority, the planning body for the region, which also builds metro and road projects. When someone says "all of MMR" they mean Mumbai and these surrounding cities together.
 
 ## FSI or FAR
 Floor space index (also called floor area ratio) is the total built-up floor area allowed on a plot divided by the area of the plot. A higher FSI means the builder may build more floors or more area on the same land.
