@@ -24,6 +24,31 @@ def tidy(text: str) -> str:
     return re.sub(r"【(\d+)】", r"[\1]", text).replace("\u2019", "'")
 
 
+GREETING = re.compile(r"^(?:hi+|hello+|hey+|hii+|hola|yo|namaste|good\s+(?:morning|afternoon|evening))(?:\s+(?:there|bot|propai|assistant))?$")
+THANKS = re.compile(r"^(?:thanks|thank\s+you|thx|ty|great|awesome|nice|cool|ok|okay|got\s+it)(?:\s+(?:a\s+lot|so\s+much|bro|man|buddy))?$")
+HELP = re.compile(r"\b(?:what\s+can\s+you\s+do|what\s+do\s+you\s+do|who\s+are\s+you|what\s+are\s+you|what\s+is\s+propai"
+                  r"|how\s+(?:do|does)\s+(?:this|it)\s+work|what\s+can\s+i\s+ask|what\s+should\s+i\s+ask)\b|^help(?:\s+me)?$")
+INTRO = ("Hi! I'm PropAI, an assistant for buying a flat in Mumbai and the wider MMR.\n\n"
+         "I can work out the all-in cost of a flat (stamp duty, registration, GST, brokerage, EMI), check whether a broker's quote "
+         "is fair, compare areas, and explain RERA, documents, home loans and what to do if a builder is late. "
+         "Every answer shows its sources, and I'll say so when I don't know.\n\n"
+         "Try: \"What will a 2 Cr flat cost me in Thane?\" or \"Matunga vs Thane\".")
+THANKS_REPLY = "You're welcome! Ask me anything else about buying a flat, or try a cost check like \"EMI on a 50 lakh loan at 9% for 15 years\"."
+
+
+def small_talk(question: str) -> str | None:
+    """A greeting, a thank-you or 'what can you do?' gets a friendly fixed reply, not 'not in my knowledge base'."""
+    q = re.sub(r"[^a-z\s]", " ", question.lower())
+    q = " ".join(q.split())
+    if not q or len(q.split()) > 8:
+        return None
+    if GREETING.match(q) or HELP.search(q):
+        return INTRO
+    if THANKS.match(q):
+        return THANKS_REPLY
+    return None
+
+
 DISCLAIMER = "General information only, not legal or financial advice. Confirm current rules with the official authority."
 
 
@@ -34,6 +59,7 @@ class Assistant:
         self.top_k = top_k
         self.rates = rates
         self._cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
+        self.saved: dict[str, dict] = {}   # pre-written answers to the example questions (see rag/saved.py)
 
     # -- steps ---------------------------------------------------------------
     def _standalone_query(self, question: str, history: list[dict]) -> str:
@@ -78,6 +104,12 @@ class Assistant:
         key = " ".join(question.lower().split())
         if not history and key in self._cache and time.time() - self._cache[key][0] < CACHE_SECONDS:
             return dict(self._cache[key][1])
+        talk = small_talk(question)
+        if talk:
+            return {"query_used": question, "disclaimer": DISCLAIMER, "top_similarity": 0.0, "answer": talk,
+                    "sources": [], "mode": "small_talk", "model_used": "none"}
+        if not history and key in self.saved:
+            return dict(self.saved[key])
         result = self._answer(question, history)
         if not history and result["mode"] == "llm":
             self._cache[key] = (time.time(), result)

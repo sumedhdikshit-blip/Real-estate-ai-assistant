@@ -81,3 +81,22 @@ def test_questions_with_history_and_failures_are_not_cached(make_assistant):
     a = make_assistant(FakeLLM(fail=True))
     a.answer("separate escrow account for buyer money")
     assert a._cache == {} or len(a._cache) == 0
+
+
+import pytest as _pytest
+
+
+@_pytest.mark.parametrize("text", ["hi", "Hello!", "hey there", "good morning", "what can you do?", "who are you", "help"])
+def test_greetings_and_help_get_a_friendly_intro(text, make_assistant):
+    out = make_assistant().answer(text)
+    assert out["mode"] == "small_talk" and "PropAI" in out["answer"] and out["sources"] == []
+
+
+@_pytest.mark.parametrize("text", ["thanks!", "thank you so much", "ok"])
+def test_thanks_gets_a_short_reply(text, make_assistant):
+    assert make_assistant().answer(text)["mode"] == "small_talk"
+
+
+@_pytest.mark.parametrize("text", ["what is rera", "hi what is the stamp duty on 1 cr", "help me understand carpet area", "tell me a joke"])
+def test_real_questions_are_not_small_talk(text, make_assistant):
+    assert make_assistant().answer(text)["mode"] != "small_talk"

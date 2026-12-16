@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from rag import ingest, store
+from rag import ingest, saved, store
 from rag.assistant import Assistant
 from rag.embeddings import Embedder
 from rag.llm import make_llm
@@ -64,7 +64,7 @@ class ChatResponse(BaseModel):
     answer: str
     sources: list[Source]
     model_used: str
-    mode: str  # llm | extractive | out_of_scope
+    mode: str  # llm | extractive | out_of_scope | small_talk
     query_used: str
     top_similarity: float
     disclaimer: str
@@ -99,7 +99,10 @@ def build_assistant() -> Assistant:
     log.info("Ready: %d chunks, vector backend=%s, model=%s",
              len(chunks), retriever.store.backend, llm.name if llm else "none (extractive mode)")
     rates = Rates.load() if RATES_FILE.exists() else None
-    return Assistant(retriever, llm, rates=rates)
+    assistant = Assistant(retriever, llm, rates=rates)
+    assistant.saved = saved.load()
+    log.info("Saved example answers: %d", len(assistant.saved))
+    return assistant
 
 
 @asynccontextmanager

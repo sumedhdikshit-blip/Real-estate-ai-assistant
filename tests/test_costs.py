@@ -1,3 +1,4 @@
+import pytest
 from rag.assistant import Assistant
 from rag.costs import calc_chunk, emi, forward, max_agreement_value, money, parse_amount
 from rag.rates import Rates
@@ -148,3 +149,50 @@ def test_emi_amount_is_the_loan_unless_it_names_a_flat_price():
     assert "EMI calculation done by code" in emi_of("EMI on 1 crore")
     assert "Ready flat with OC" in emi_of("EMI on the loan for a 2 Cr flat in Thane")
     assert "Ready flat with OC" in emi_of("what will the emi be on a 2 Cr flat")
+
+
+@pytest.mark.parametrize("q", ["I have 1.5 Cr budget, what can I buy in Thane?", "What can I buy with 90 lakh in Kharghar?",
+                               "I can spend 2 Cr in Worli", "my budget is 1.2 crore"])
+def test_budget_phrases_use_the_reverse_calculation(q):
+    c = calc_chunk(q, q, rates=None)
+    assert c is not None and "all-in budget is" in c.text
+
+
+def test_a_flat_price_is_not_treated_as_a_budget():
+    c = calc_chunk("Can I afford a 2 Cr flat in Thane?", rates=None)
+    assert c is not None and "all-in budget is" not in c.text
+
+
+@pytest.mark.parametrize("q,income,lo,hi", [
+    ("How much home loan can I get if my salary is 1 lakh per month?", "1,00,000", "46.09 L", "57.62 L"),
+    ("I earn 80000 a month, how much loan will I get?", "80,000", "36.87 L", "46.09 L"),
+    ("My salary is 12 LPA, loan eligibility?", "1,00,000", "46.09 L", "57.62 L"),
+    ("Loan of 50 lakh, my salary 90k", "90,000", "41.48 L", "51.85 L"),
+])
+def test_loan_eligibility_from_salary(q, income, lo, hi):
+    c = calc_chunk(q, rates=None)
+    assert c.section == "Loan eligibility" and f"Monthly income {income}" in c.text and lo in c.text and hi in c.text
+
+
+def test_eligibility_matches_the_emi_formula():
+    c = calc_chunk("salary 60,000 per month home loan at 9% for 15 years")
+    loan_low = 0.40 * 60_000 / emi(100_000, 9, 15) * 100_000
+    assert money(loan_low) in c.text
+
+
+def test_plain_emi_and_cost_questions_are_not_eligibility():
+    assert calc_chunk("What is the EMI on a 50 lakh loan?").section == "EMI"
+    assert calc_chunk("What will a 2 Cr flat cost in Thane?").section == "All-in cost"
+
+
+def test_budget_with_a_named_place_gets_the_area_worked_out_in_code():
+    rates = Rates.load()
+    c = calc_chunk("I can spend 2 Cr in Worli", rates=rates)
+    row = rates.find("Worli")[0]
+    best = max_agreement_value(20_000_000, False, True, 0.01)
+    assert f"{round(best / row.high):,} to {round(best / row.low):,} sq ft" in c.text
+
+
+def test_budget_without_a_rate_row_forbids_the_model_from_dividing():
+    c = calc_chunk("I have 1.5 Cr budget, what can I buy in Thane?", rates=Rates.load())
+    assert "Do not convert this budget into square feet" in c.text

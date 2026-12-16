@@ -23,3 +23,7 @@
 {"q": "A flat is 1000 sq ft super built-up with 30% loading. What is the carpet area?", "any": ["770", "769"]}
 {"q": "Which has the better rental yield, Thane or South Mumbai?", "any": ["3.5", "4.3"], "all": ["unverified"]}
 {"q": "What was the last flat sold for in Thane?", "all": ["Index II"]}
+{"q": "How much home loan can I get if my salary is 1 lakh per month?", "all": ["46.09", "57.62"]}
+{"q": "I have 1.5 Cr budget, what can I buy in Thane?", "none": ["1,200", "1,300"]}
+{"q": "hi", "all": ["PropAI"]}
+{"q": "What can I buy with 90 lakh in Kharghar?", "all": ["437", "735"]}
