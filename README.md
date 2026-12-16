@@ -1,5 +1,7 @@
 # PropAI: Real Estate Assistant with RAG
 
+[![tests](https://github.com/sumedhdikshit-blip/Real-estate-ai-assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/sumedhdikshit-blip/Real-estate-ai-assistant/actions/workflows/ci.yml)
+
 PropAI answers questions about Indian real estate (RERA, carpet vs built-up area, stamp duty, home loans, documents, buying steps) **from a knowledge base, with citations**. If the answer is not in the knowledge base, it says so instead of guessing.
 
 > **Status:** a learning project, not financial or legal advice. The area rates, stamp duty and GST rates it uses were supplied by the author and are **not independently verified**, and every answer that uses them says so. It covers Mumbai and the wider MMR only.
