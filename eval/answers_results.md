@@ -1,6 +1,6 @@
 # End-to-end answer check
 
-Model `openai/gpt-oss-20b`. 13 of 13 questions passed the keyword checks.
+Model `openai/gpt-oss-120b`. 13 of 13 questions passed the keyword checks.
 
 | Result | Question | Problems |
 |---|---|---|

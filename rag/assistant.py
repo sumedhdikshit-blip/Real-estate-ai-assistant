@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import re
+import time
+from collections import OrderedDict
 
 from .llm import LLM, LLMError, REWRITE_PROMPT, build_messages
 from .costs import calc_chunk
@@ -13,6 +15,15 @@ OUT_OF_SCOPE = (
     "estate topics such as RERA, carpet vs built-up area, stamp duty and registration, home "
     "loans, property documents and buying checklists."
 )
+CACHE_SECONDS = 3600
+CACHE_SIZE = 200
+
+
+def tidy(text: str) -> str:
+    """Models sometimes write citations as 【1】 and use curly apostrophes; make both plain."""
+    return re.sub(r"【(\d+)】", r"[\1]", text).replace("\u2019", "'")
+
+
 DISCLAIMER = "General information only, not legal or financial advice. Confirm current rules with the official authority."
 
 
@@ -22,6 +33,7 @@ class Assistant:
         self.llm = llm
         self.top_k = top_k
         self.rates = rates
+        self._cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
 
     # -- steps ---------------------------------------------------------------
     def _standalone_query(self, question: str, history: list[dict]) -> str:
@@ -55,13 +67,25 @@ class Assistant:
 
     @staticmethod
     def _extractive_answer(hits: list[Hit]) -> str:
-        lines = ["The language model is not available right now, so here are the most relevant passages:"]
+        lines = ["The AI model is busy or off right now, so here are the most relevant passages from the knowledge base:"]
         for i, h in enumerate(hits, start=1):
             lines.append(f"\n**[{i}] {h.chunk.title} - {h.chunk.section}**\n{h.chunk.text}")
         return "\n".join(lines)
 
     # -- public --------------------------------------------------------------
     def answer(self, question: str, history: list[dict] | None = None) -> dict:
+        """Same question, no chat history: answered from a one-hour cache (saves the free-tier quota)."""
+        key = " ".join(question.lower().split())
+        if not history and key in self._cache and time.time() - self._cache[key][0] < CACHE_SECONDS:
+            return dict(self._cache[key][1])
+        result = self._answer(question, history)
+        if not history and result["mode"] == "llm":
+            self._cache[key] = (time.time(), result)
+            while len(self._cache) > CACHE_SIZE:
+                self._cache.popitem(last=False)
+        return result
+
+    def _answer(self, question: str, history: list[dict] | None = None) -> dict:
         history = history or []
         query = self._standalone_query(question, history)
         result = self.retriever.retrieve(query, k=self.top_k)
@@ -87,7 +111,7 @@ class Assistant:
                     "sources": self._source_dicts(result.hits, set()), "mode": "extractive", "model_used": "none"}
 
         try:
-            text = self.llm.complete(build_messages(question, result.hits, history))
+            text = tidy(self.llm.complete(build_messages(question, result.hits, history)))
         except LLMError:
             return {**base, "answer": self._extractive_answer(result.hits),
                     "sources": self._source_dicts(result.hits, set()), "mode": "extractive", "model_used": "none"}

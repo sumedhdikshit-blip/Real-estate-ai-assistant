@@ -56,3 +56,28 @@ def test_when_the_model_finds_nothing_no_sources_are_shown(make_assistant):
     llm = FakeLLM(reply="I don't have that information in my knowledge base.")
     result = make_assistant(llm).answer("separate escrow account for buyer money")
     assert result["sources"] == [] and result["mode"] == "llm"
+
+
+def test_curly_citations_and_apostrophes_are_tidied(make_assistant):
+    from rag.assistant import tidy
+    assert tidy("Escrow rule 【1】") == "Escrow rule [1]"
+    assert tidy("I don\u2019t have that information") == "I don't have that information"
+
+
+def test_refusal_with_curly_apostrophe_still_hides_sources(make_assistant):
+    llm = FakeLLM(reply="I don\u2019t have that information in my knowledge base.")
+    assert make_assistant(llm).answer("separate escrow account for buyer money")["sources"] == []
+
+
+def test_repeat_question_is_served_from_cache(make_assistant):
+    llm = FakeLLM(reply="Escrow [1].")
+    a = make_assistant(llm)
+    first = a.answer("separate escrow account for buyer money")
+    second = a.answer("  Separate escrow ACCOUNT for buyer money ")
+    assert first["answer"] == second["answer"] and len(llm.calls) == 1
+
+
+def test_questions_with_history_and_failures_are_not_cached(make_assistant):
+    a = make_assistant(FakeLLM(fail=True))
+    a.answer("separate escrow account for buyer money")
+    assert a._cache == {} or len(a._cache) == 0

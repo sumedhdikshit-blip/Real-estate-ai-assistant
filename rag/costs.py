@@ -45,6 +45,7 @@ BUYRENT = re.compile(r"rent\w*\s+(?:or|vs\.?|versus)\s+buy|buy\w*\s+(?:or|vs\.?|
 DEFAULT_YIELD = 3.5       # % gross rental yield used when none is given (unverified)
 SELL_COST = 1.0           # % brokerage when selling, simple assumption
 
+RUPEES = re.compile(r"(?:₹|rs\.?|inr|rupees)\s*(\d[\d,]{5,})", re.I)
 AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|lac|l)\b", re.I)
 
 
@@ -52,7 +53,8 @@ def parse_amount(text: str) -> int | None:
     """'2 Cr' -> 20000000, '85 lakh' -> 8500000. First amount in the text."""
     m = AMOUNT.search(text.replace(",", ""))
     if not m:
-        return None
+        plain = RUPEES.search(text)  # "₹2,00,00,000" or "Rs 85,00,000"
+        return int(plain.group(1).replace(",", "")) if plain else None
     n, unit = float(m.group(1)), m.group(2).lower()
     return round(n * (10_000_000 if unit.startswith("cr") else 100_000))
 
@@ -139,9 +141,14 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     if area_m and any(w in low for w in FAIR_WORDS):
         return _fair_price_chunk(amount, float(area_m.group(1)), text, rates)
 
-    if re.search(r"\bemi\b", low) and "loan" in low or re.search(r"\bemi\b", low) and not any(
-            w in low for w in ("flat", "property", "home", "house")):
-        return _emi_chunk(amount, low)
+    if re.search(r"\bemi\b", low):
+        # "EMI on a 50 lakh home loan" / "loan of 50 lakh" / "EMI on 1 crore": the amount is the loan.
+        # "EMI on the loan for a 2 Cr flat": the amount is the flat price, so show the full cost with its loan.
+        amount_is_loan = re.search(r"(?:cr|crores?|lakhs?|lacs?|\d)\s*(?:rupees\s*)?(?:home\s+|housing\s+)?loan", low) \
+            or re.search(r"loan\s+(?:of|for|amount)?\s*[₹rs. ]*\d", low)
+        names_a_flat = any(w in low for w in ("flat", "property", "house", "apartment"))
+        if amount_is_loan or not names_a_flat:
+            return _emi_chunk(amount, low)
 
     other = _looks_like_other_mmr(text, rates)
     assumed = other is None

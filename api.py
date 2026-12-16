@@ -15,7 +15,7 @@ from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from rag import ingest, store
 from rag.assistant import Assistant
@@ -36,7 +36,13 @@ RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))
 # ---- request / response models --------------------------------------------
 class Message(BaseModel):
     role: str = Field(pattern="^(user|assistant)$")
-    content: str = Field(max_length=2000)
+    content: str
+
+    @field_validator("content")
+    @classmethod
+    def shorten(cls, v: str) -> str:
+        """Old answers can be long; keep only the start instead of rejecting the whole request."""
+        return v[:1500]
 
 
 class ChatRequest(BaseModel):

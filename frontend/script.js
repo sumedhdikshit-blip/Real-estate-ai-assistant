@@ -106,13 +106,15 @@ async function sendMessage(text) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         question: question,
-        chat_history: chatHistory.slice(-10) // Send last 10 messages for context
+        chat_history: chatHistory.slice(-10).map(m => ({ role: m.role, content: m.content.slice(0, 600) })) // last 10 messages, each shortened
       })
     });
 
     if (!response.ok) {
-      const err = await response.json();
-      throw new Error(err.detail || "Server error");
+      // Friendly messages instead of raw server text
+      if (response.status === 429) throw new Error("You are asking too fast. Please wait a minute and try again.");
+      if (response.status === 422) throw new Error("Please type a question between 1 and 500 characters.");
+      throw new Error("Something went wrong on the server. Please try again in a moment.");
     }
 
     const data = await response.json();
@@ -182,7 +184,7 @@ function appendAIMessage(answer, sources, model, mode, disclaimer) {
   ` : "";
 
   const notes = {
-    extractive: "The language model is off, so these are passages from the knowledge base.",
+    extractive: "The AI model is busy or off, so these are passages from the knowledge base. Try again in a minute for a written answer.",
     out_of_scope: "Outside my knowledge base, so no answer was generated."
   };
   const modeNote = notes[mode] ? `<div class="mode-note">${notes[mode]}</div>` : "";
@@ -222,7 +224,7 @@ function appendErrorMessage(msg) {
     <div class="avatar ai"><i class="ph-bold ph-warning"></i></div>
     <div class="bubble error">
       <strong>Error:</strong> ${escapeHtml(msg)}
-      <br><small>Make sure the FastAPI server is running on port 8000.</small>
+      <br><small>If this keeps happening, the server may be starting up or offline.</small>
     </div>
   `;
   chatMessages.appendChild(row);
