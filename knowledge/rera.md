@@ -1,8 +1,8 @@
 ---
-title: RERA (Real Estate Regulation Act, 2016)
+title: RERA (Real Estate (Regulation and Development) Act, 2016)
 description: What RERA is and how it protects homebuyers
 ---
-# RERA (Real Estate Regulation Act, 2016)
+# RERA (Real Estate (Regulation and Development) Act, 2016)
 
 ## What RERA is
 RERA is an Indian law passed in 2016 to protect homebuyers and make the real estate sector more transparent. Each state sets up its own Real Estate Regulatory Authority that registers projects and handles complaints. In Maharashtra it is called MahaRERA.
