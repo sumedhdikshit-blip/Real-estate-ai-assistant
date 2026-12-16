@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Keyword only (BM25) | 86% | 96% | 0.91 |
 | Vector only | 71% | 88% | 0.78 |
-| Hybrid (RRF) | 84% | 96% | 0.89 |
+| Hybrid (RRF) | 82% | 96% | 0.88 |
 
 51 on-topic questions. A hit means a chunk from a correct document was retrieved.
 
