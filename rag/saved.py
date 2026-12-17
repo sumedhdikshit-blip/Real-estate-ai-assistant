@@ -17,7 +17,7 @@ from . import ingest
 ROOT = Path(__file__).resolve().parent.parent
 SAVED_FILE = ROOT / "data" / "saved_answers.json"
 _CODE_FILES = [ROOT / "rag" / "chunking.py", ROOT / "rag" / "ingest.py", ROOT / "rag" / "costs.py", ROOT / "rag" / "llm.py", ROOT / "rag" / "assistant.py", ROOT / "rag" / "rates.py",
-               ROOT / "data" / "mumbai_rates.csv"]
+               ROOT / "data" / "mumbai_rates.csv", ROOT / "rag" / "area_price.py"]
 
 
 def normalise(question: str) -> str:
