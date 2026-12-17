@@ -12,6 +12,7 @@ from .chunking import Chunk
 
 # place name -> (label, low, high) in rupees per sq ft, asking prices, 2026
 DATED = {
+    "navi mumbai": ("Navi Mumbai, Ulwe to Vashi", 14500, 33350),
     "worli": ("Worli and South Mumbai", 45000, 70000), "south mumbai": ("Worli and South Mumbai", 45000, 70000),
     "bandra west": ("Bandra West", 40000, 65000), "bandra": ("Bandra", 40000, 65000),
     "andheri west": ("Andheri West", 38000, 41500), "andheri east": ("Andheri East", 31600, 31600),
@@ -46,33 +47,36 @@ def places(text: str) -> list[tuple[str, int, int]]:
     return list(found.values())
 
 
-def area_price_chunk(sqft: float, text: str, money, inr, rates=None) -> Chunk | None:
-    """A passage of finished totals for "<area> sq ft in <place>", else None."""
+def area_price_chunk(sizes: list[float], text: str, money, inr, rates=None) -> Chunk | None:
+    """A passage of finished totals for "<area> in <place>", else None. Two sizes mean a range."""
+    small, big = min(sizes), max(sizes)
+    plot = re.search(r"\b(?:plot|land)\b", text, re.I) is not None
     named = places(text)[:4]
     listed = []
     if not named and rates:
         listed = [(r.locality, r.low, r.high) for r in rates.find(text)[:3] if r.low and r.high]
     if not named and not listed and not PRICE_WORDS.search(text):
         return None
-    size = inr(round(sqft))
+    size = inr(round(small)) if small == big else f"{inr(round(small))} to {inr(round(big))}"
     lines = [f"Price estimate done by code, not by the language model, for a flat of {size} sq ft. "
              "Quote these totals exactly, keeping Cr (crore) and L (lakh) as written, and do not multiply anything yourself."]
+    if plot:
+        lines.append("These are flat rates and do not apply to plots or land. Say that no plot rate is available and do not estimate a total.")
+        named, listed = [], []
     for label, low, high in named or listed:
         source = "2026 asking prices" if named else "unverified list, source and date unknown"
-        if low == high:
-            lines.append(f"- {label}: about {money(sqft * low)} ({size} sq ft at {inr(low)} rupees per sq ft; {source}).")
-        else:
-            lines.append(f"- {label}: about {money(sqft * low)} to {money(sqft * high)} ({size} sq ft at {inr(low)} to "
-                         f"{inr(high)} rupees per sq ft; {source}).")
+        rate = inr(low) if low == high else f"{inr(low)} to {inr(high)}"
+        total = money(small * low) if (small, low) == (big, high) else f"{money(small * low)} to {money(big * high)}"
+        lines.append(f"- {label}: about {total} ({size} sq ft at {rate} rupees per sq ft; {source}).")
     if named and rates:  # also total the unverified list, so the model has no reason to multiply it itself
         for r in rates.find(text)[:2]:
             if r.low and r.high:
-                lines.append(f"- {r.locality} on the unverified list (source and date unknown): about {money(sqft * r.low)} "
-                             f"to {money(sqft * r.high)}.")
+                lines.append(f"- {r.locality} on the unverified list (source and date unknown): about {money(small * r.low)} "
+                             f"to {money(big * r.high)}.")
     if named or listed:
         lines.append("This assumes the rate and the area are on the same basis. Ask whether the area is RERA carpet or "
                      "saleable (super built-up). Stamp duty, registration, GST and parking are extra.")
-    else:
+    elif not plot:
         lines.append("No rate is available for the place asked about. Ask which area in the Mumbai region they mean, "
                      "and do not estimate a total.")
     return Chunk(id="calc#4", doc_id="calc", title="Cost calculation (computed by code)", section="Price for this area",

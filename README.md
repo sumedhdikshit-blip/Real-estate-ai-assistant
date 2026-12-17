@@ -141,6 +141,8 @@ The figures are asking prices (and some registered-sale averages) taken from Squ
 
 ### Cost calculator (`rag/costs.py`)
 
+As a backstop, every rupee figure in a model answer must appear in what the model was given (`rag/money_guard.py`). If one does not, the model is asked once more, and then the calculator's own figures are shown instead. This does not catch a figure that is in the passages but used for the wrong thing.
+
 A question that gives only an area and a place ("1250 sq ft in Thane") is also totalled in code (`rag/area_price.py`). This was added after the live model answered such a question with a figure ten times out.
 
 Questions such as "What will a 2 Cr flat actually cost me?" are worked out in plain code, not by the language model: stamp duty, registration, GST, builder extras or brokerage, the RBI loan limit, EMI (8.5%, 20 years by default; "EMI on 1 crore loan at 9% for 15 years" also works), TDS, and a reverse calculation from an all-in budget. The model is only handed the finished numbers and told to quote them. Place decides the stamp duty (Mumbai 6%, Thane and the rest of MMR 7%), and the answer says when the place was assumed. The rates were supplied by the project owner and are **not verified**. Maharashtra stamp duty, cess and the women's concession have changed before, so check them against the registration department before relying on this.
