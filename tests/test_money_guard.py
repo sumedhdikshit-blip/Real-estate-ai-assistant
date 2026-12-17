@@ -31,3 +31,22 @@ def test_existing_emi_is_subtracted():
 
 def test_long_citation_marks_are_cleaned():
     assert tidy("Thane【1†L1-L3】") == "Thane[1]"
+
+
+def test_plot_questions_are_answered_without_the_model():
+    from api import build_assistant
+
+    class Refuses:
+        name = "must-not-be-called"
+        def complete(self, *a, **k):
+            raise AssertionError("the model was called for a plot price")
+
+    a = build_assistant()
+    a.llm, a.saved = Refuses(), {}
+    r = a.answer("500 sq yards plot price in Karjat")
+    assert "won't estimate" in r["answer"] and "4,600" not in r["answer"]
+
+
+def test_no_female_concession_is_not_described_as_applied():
+    assert "Stamp duty 7% in total" in calc_chunk("total cost of 1.2 Cr flat in Thane").text
+    assert "already applied" in calc_chunk("stamp duty for a woman buying a 1 cr flat in Thane").text

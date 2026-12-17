@@ -11,6 +11,10 @@ from .money_guard import safe_answer, unsupported
 from .rates import Rates
 from .retriever import Hit, Retriever
 
+PLOT_REPLY = ("I don't have prices for plots or land, only for flats, so I won't estimate one. For a plot, check recent "
+              "registered sales on the IGR Index II records and the ready reckoner rate for that village. I can help with "
+              "a flat in a named area, for example \"1000 sq ft flat in Karjat\".")
+
 OUT_OF_SCOPE = (
     "I couldn't find this in my knowledge base, so I won't guess. I can help with Indian real "
     "estate topics such as RERA, carpet vs built-up area, stamp duty and registration, home "
@@ -135,6 +139,10 @@ class Assistant:
 
         base = {"query_used": query, "disclaimer": DISCLAIMER,
                 "top_similarity": round(result.top_similarity, 3)}
+
+        if calc and calc.section == "Price for this area" and "do not apply to plots" in calc.text:
+            # Only flat rates exist. The model would present them as plot rates, so it is not asked.
+            return {**base, "answer": PLOT_REPLY, "sources": [], "mode": "out_of_scope", "model_used": "none"}
 
         if not result.in_scope or not result.hits:
             return {**base, "answer": OUT_OF_SCOPE, "sources": [], "mode": "out_of_scope", "model_used": "none"}

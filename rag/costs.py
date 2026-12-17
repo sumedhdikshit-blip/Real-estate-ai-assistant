@@ -201,7 +201,7 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
         stamp_label = f"{(STAMP_OTHER_MMR if other else STAMP_MUMBAI) - FEMALE_DISCOUNT:g}% (the sole female buyer rate, already applied)"
     lines = [f"Cost calculation done by code, not by the language model. Place: {where}"
              + (" (assumed, because none was named; Thane and Navi Mumbai use 7%)" if assumed else "")
-             + f". Stamp duty {stamp_label} (1% less for a sole female buyer), registration "
+             + f". Stamp duty {stamp_label}" + ("" if female else " in total") + f", registration "
              f"1% up to 30 lakh else 30,000 rupees, GST 5% on under-construction flats (1% if up to 45 lakh), "
              f"0% on ready flats with an Occupation Certificate (OC)."]
 
