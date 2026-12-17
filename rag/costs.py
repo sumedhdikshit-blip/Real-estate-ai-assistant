@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 
+from .area_price import area_price_chunk
 from .chunking import Chunk
 from .rates import Rates, inr
 
@@ -136,6 +137,10 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
         return elig
     amount = parse_amount(text)
     low = text.lower().replace("-", " ")
+    if not amount:
+        sized = AREA.search(text.replace(",", ""))
+        if sized:  # "1250 sq ft in Thane": rate x area is worked out here, never by the model
+            return area_price_chunk(float(sized.group(1)), text, money, inr, rates)
     if not amount or not (any(w in low for w in INTENT_WORDS + FAIR_WORDS) or BUYRENT.search(text)
                          or BUDGET_PHRASE.search(low)):
         return None
