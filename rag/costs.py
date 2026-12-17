@@ -39,7 +39,25 @@ BUDGET_PHRASE = re.compile(r"(?:cr|crore|crores|lakh|lakhs|lac|lacs)\.?\s+budget
 REVERSE_WORDS = ["all in", "allin", "including everything", "including all", "inclusive", "final budget",
                  "total budget", "max budget", "my budget", "budget is", "budget of"]
 
-AREA = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(?:sq\.?\s*ft|sqft|sft|square\s*feet|square\s*foot)", re.I)
+_NUM = r"(\d+(?:\.\d+)?)\s*(k\b)?"
+_UNIT = (r"(?:(?P<ft>sq\.?\s*ft|sqft|sft|square\s*f(?:ee|oo)t)"
+         r"|(?P<m>sq\.?\s*(?:m|mtrs?|meters?|metres?)\b|sqm\b|square\s*met(?:er|re)s?)"
+         r"|(?P<yd>sq\.?\s*(?:yd|yards?)\b|square\s*yards?|gaj\b))")
+AREA = re.compile(rf"(?:{_NUM}\s*(?:to|-)\s*)?{_NUM}\s*{_UNIT}", re.I)
+SQFT_PER = {"ft": 1.0, "m": 10.7639, "yd": 9.0}
+INDIAN_NUMBER = re.compile(r"(?<![\d,.])\d{1,2}(?:,\d{2})*,\d{3}(?![\d,])")  # 75,00,000
+COMPOUND = re.compile(r"(\d+(?:\.\d+)?)\s*(?:crores?|cr)\.?\s*(?:and\s*)?(\d+(?:\.\d+)?)\s*(?:lakhs?|lacs?|lac)\b", re.I)
+FEMALE = re.compile(r"\b(?:woman|women|female|lady|wife|mahila)\b", re.I)
+
+
+def areas(text: str) -> list[float]:
+    """The first size mentioned, in square feet: "100 sq m" -> [1076], "1000 to 1200 sqft" -> [1000, 1200]."""
+    m = AREA.search(re.sub(r"(?<=\d),(?=\d)", "", text))
+    if not m:
+        return []
+    unit = next(u for u in SQFT_PER if m.group(u))
+    pairs = [(m.group(1), m.group(2)), (m.group(3), m.group(4))]
+    return [float(n) * (1000 if k else 1) * SQFT_PER[unit] for n, k in pairs if n]
 FAIR_WORDS = ["fair", "overpriced", "over priced", "reasonable", "worth", "good price", "good deal", "quote", "quoting",
               "asking", "negotiat", "expensive", "cheap", "market rate", "overcharg"]
 LOADING = (1.30, 1.45)    # saleable area is about 1.30 to 1.45 times carpet
@@ -55,8 +73,15 @@ AMOUNT = re.compile(r"(\d+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|lac|l)\b", re.I
 
 def parse_amount(text: str) -> int | None:
     """'2 Cr' -> 20000000, '85 lakh' -> 8500000. First amount in the text."""
-    m = AMOUNT.search(text.replace(",", ""))
+    flat = text.replace(",", "")
+    m = AMOUNT.search(flat)
+    both = COMPOUND.search(flat)  # "1 crore 20 lakh" is one amount
+    if both and m and both.start() == m.start():
+        return round(float(both.group(1)) * 10_000_000 + float(both.group(2)) * 100_000)
     if not m:
+        grouped = INDIAN_NUMBER.search(text)
+        if grouped and int(grouped.group().replace(",", "")) >= 100_000:
+            return int(grouped.group().replace(",", ""))
         plain = RUPEES.search(text)  # "₹2,00,00,000" or "Rs 85,00,000"
         return int(plain.group(1).replace(",", "")) if plain else None
     n, unit = float(m.group(1)), m.group(2).lower()
@@ -138,9 +163,9 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     amount = parse_amount(text)
     low = text.lower().replace("-", " ")
     if not amount:
-        sized = AREA.search(text.replace(",", ""))
+        sized = areas(text)
         if sized:  # "1250 sq ft in Thane": rate x area is worked out here, never by the model
-            return area_price_chunk(float(sized.group(1)), text, money, inr, rates)
+            return area_price_chunk(sized, text, money, inr, rates)
     if not amount or not (any(w in low for w in INTENT_WORDS + FAIR_WORDS) or BUYRENT.search(text)
                          or BUDGET_PHRASE.search(low)):
         return None
@@ -149,9 +174,9 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
         y = re.search(r"(\d+)\s*(?:years?|yrs?)\b", low)
         return _buy_vs_rent_chunk(amount, int(y.group(1)) if y else 5, text, rates)
 
-    area_m = AREA.search(text.replace(",", ""))
-    if area_m and any(w in low for w in FAIR_WORDS):
-        return _fair_price_chunk(amount, float(area_m.group(1)), text, rates)
+    sized = areas(text)
+    if sized and any(w in low for w in FAIR_WORDS):
+        return _fair_price_chunk(amount, sized[-1], text, rates)
 
     if re.search(r"\bemi\b", low):
         # "EMI on a 50 lakh home loan" / "loan of 50 lakh" / "EMI on 1 crore": the amount is the loan.
@@ -171,6 +196,9 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     asks_cost = re.search(r"all in (cost|price|expense|amount|charges)", low) is not None
     reverse = BUDGET_PHRASE.search(low) is not None or any(w in low for w in REVERSE_WORDS if w not in ("all in", "allin")) or (
         any(w in low for w in ("all in", "allin")) and not asks_cost)
+    female = FEMALE.search(text) is not None
+    if female:
+        stamp_label = f"{(STAMP_OTHER_MMR if other else STAMP_MUMBAI) - FEMALE_DISCOUNT:g}% (the sole female buyer rate, already applied)"
     lines = [f"Cost calculation done by code, not by the language model. Place: {where}"
              + (" (assumed, because none was named; Thane and Navi Mumbai use 7%)" if assumed else "")
              + f". Stamp duty {stamp_label} (1% less for a sole female buyer), registration "
@@ -181,13 +209,13 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
         lines.append(f"The user's all-in budget is {money(amount)}. The largest agreement value that fits:")
         for label, ready, extras in (("Ready flat with OC (extras = 1% to 2% brokerage if resale)", True, (0.01, 0.02)),
                                      ("Under-construction (extras 8 L to 25 L)", False, EXTRAS_UC)):
-            best = max_agreement_value(amount, other, ready, extras[1] if ready else extras[1])
-            most = max_agreement_value(amount, other, ready, extras[0] if ready else extras[0])
+            best = max_agreement_value(amount, other, ready, extras[1], female)
+            most = max_agreement_value(amount, other, ready, extras[0], female)
             lines.append(f"- {label}: agreement value about {money(best)} to {money(most)}.")
         rows = rates.find(text) if rates else []
         if len(rows) == 1 and rows[0].low and rows[0].high:
             r = rows[0]                         # area from the unverified rate list, worked out here in code
-            ready_best = max_agreement_value(amount, other, True, 0.01)
+            ready_best = max_agreement_value(amount, other, True, 0.01, female)
             lines.append(f"Using the unverified {r.locality} rate of {inr(r.low)} to {inr(r.high)} rupees per sq ft, a ready flat "
                          f"of agreement value {money(ready_best)} would be about {round(ready_best / r.high):,} to "
                          f"{round(ready_best / r.low):,} sq ft (the list does not say whether this is carpet or saleable area).")
@@ -197,13 +225,13 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
     else:
         lines.append(f"Flat agreement value: {money(amount)}.")
         for label, ready in (("Ready flat with OC", True), ("Under-construction", False)):
-            f = forward(amount, other, ready)
+            f = forward(amount, other, ready, female)
             extra_name = "brokerage if resale (1% to 2%)" if ready else "builder extras (parking, clubhouse, society, advance maintenance)"
             lines.append(
                 f"- {label}: stamp duty {money(f['stamp_amt'])}, registration {inr(round(f['reg']))} rupees, "
                 f"GST {money(f['gst'])}, {extra_name} {money(f['extras'][0])} to {money(f['extras'][1])}. "
                 f"All-in cost about {money(f['all_in'][0])} to {money(f['all_in'][1])}.")
-        f = forward(amount, other, ready=True)
+        f = forward(amount, other, ready=True, female=female)
         lines.append(f"Loan at the RBI limit for this size: {f['ltv']}% of value, about {money(f['loan'])}. "
                      f"EMI about {inr(round(f['emi']))} rupees a month at {INTEREST}% for {YEARS} years. "
                      f"Own money needed up front is about {money(f['own_money'][0])} to {money(f['own_money'][1])} "
@@ -221,6 +249,23 @@ def calc_chunk(*texts: str, rates: Rates | None = None) -> Chunk | None:
 INCOME_WORD = re.compile(r"\b(?:salary|income|earn|earning|earns|take[- ]home|ctc|lpa)\b")
 LOAN_WORD = re.compile(r"\b(?:loan|emi|eligib\w*|borrow)\b")
 INCOME_AMOUNT = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lpa|lakhs?|lacs?|l|cr|crores?)?(?![\w%])", re.I)
+_EMI_NUM = r"(?:rs\.?|₹)?\s*(\d+(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|l\b)?"
+EXISTING_EMI = [re.compile(p) for p in (
+    r"(?:existing|current|other|running|old)\s+(?:loan\s+)?emis?\s*(?:of|is|are|:)?\s*" + _EMI_NUM,
+    r"already\s+pay(?:ing)?\s+(?:an?\s+)?(?:emis?\s+(?:of\s+)?)?" + _EMI_NUM,
+    _EMI_NUM + r"\s+(?:as\s+)?(?:existing|current|other)\s+emis?")]
+
+
+def _existing_emi(low: str) -> float:
+    """Monthly EMI the person already pays, or 0."""
+    for pattern in EXISTING_EMI:
+        m = pattern.search(low.replace(",", ""))
+        if m:
+            n, unit = float(m.group(1)), m.group(2) or ""
+            return n * (1_000 if unit in ("k", "thousand") else 100_000 if unit else 1)
+    return 0.0
+
+
 EMI_SHARE = (0.40, 0.50)  # lenders often keep total EMIs within about 40% to 50% of monthly income (rule of thumb)
 
 
@@ -254,12 +299,14 @@ def _eligibility_chunk(text: str) -> Chunk | None:
     year_m = re.search(r"(\d+)\s*(?:years?|yrs?)\b", low)
     rate = float(rate_m.group(1)) if rate_m else INTEREST
     years = int(year_m.group(1)) if year_m else YEARS
-    lo_emi, hi_emi = income * EMI_SHARE[0], income * EMI_SHARE[1]
+    existing = _existing_emi(low)
+    lo_emi, hi_emi = (max(0.0, income * share - existing) for share in EMI_SHARE)
     per_lakh = emi(100_000, rate, years)
     lo_loan, hi_loan = lo_emi / per_lakh * 100_000, hi_emi / per_lakh * 100_000
     text_out = (f"Loan eligibility estimate done by code, not by the language model. Monthly income {inr(round(income))} rupees. "
                 f"Rule of thumb: lenders often keep total EMIs within about 40% to 50% of monthly income, so the EMI budget is about "
-                f"{inr(round(lo_emi))} to {inr(round(hi_emi))} rupees a month (less if you already pay other EMIs). "
+                f"{inr(round(lo_emi))} to {inr(round(hi_emi))} rupees a month" + (f" after subtracting the existing EMI of {inr(round(existing))} rupees. "
+                                                                if existing else " (less if you already pay other EMIs). ") +
                 f"At {rate:g}% for {years} years" + ("" if rate_m else f" ({INTEREST}% assumed)") + f", that supports a loan of about "
                 f"{money(lo_loan)} to {money(hi_loan)}. Each bank sets its own limit using income, age, credit score and existing "
                 "EMIs, and the down payment (at least 10% to 25% of the property value) is extra. Confirm with the lender.")
@@ -272,14 +319,20 @@ def _emi_chunk(loan: float, low: str) -> Chunk:
     rate_m = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)", low)
     year_m = re.search(r"(\d+)\s*(?:years?|yrs?|y)\b", low)
     rate = float(rate_m.group(1)) if rate_m else INTEREST
-    years = int(year_m.group(1)) if year_m else YEARS
+    month_m = re.search(r"(\d+)\s*months?\b", low)
+    if year_m:
+        years = int(year_m.group(1))
+    elif month_m and int(month_m.group(1)) >= 12:
+        years = int(month_m.group(1)) / 12
+    else:
+        years = YEARS
     e = emi(loan, rate, years)
     total = e * years * 12
     said = []
     if not rate_m: said.append(f"interest {INTEREST}% assumed")
-    if not year_m: said.append(f"{YEARS} years assumed")
+    if not year_m and years == YEARS: said.append(f"{YEARS} years assumed")
     text = (f"EMI calculation done by code, not by the language model. Loan amount {money(loan)}, interest {rate:g}% a year, "
-            f"{years} years" + (f" ({'; '.join(said)})" if said else "") + f". EMI about {inr(round(e))} rupees a month. "
+            f"{years:g} years" + (f" ({'; '.join(said)})" if said else "") + f". EMI about {inr(round(e))} rupees a month. "
             f"Total paid over the loan about {money(total)}, of which interest is about {money(total - loan)}. "
             "The real rate depends on the bank and your credit profile: confirm with the lender.")
     return Chunk(id="calc#2", doc_id="calc", title="Cost calculation (computed by code)", section="EMI",

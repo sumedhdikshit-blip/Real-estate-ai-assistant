@@ -7,6 +7,7 @@ from collections import OrderedDict
 
 from .llm import LLM, LLMError, REWRITE_PROMPT, build_messages
 from .costs import calc_chunk
+from .money_guard import safe_answer, unsupported
 from .rates import Rates
 from .retriever import Hit, Retriever
 
@@ -20,8 +21,8 @@ CACHE_SIZE = 200
 
 
 def tidy(text: str) -> str:
-    """Models sometimes write citations as 【1】 and use curly apostrophes; make both plain."""
-    return re.sub(r"【(\d+)】", r"[\1]", text).replace("\u2019", "'")
+    """Models sometimes write citations as 【1】 or 【1†L1-L3】 and use curly apostrophes; make both plain."""
+    return re.sub(r"【(\d+)(?:†[^】]*)?】", r"[\1]", text).replace("\u2019", "'")
 
 
 GREETING = re.compile(r"^(?:hi+|hello+|hey+|hii+|hola|yo|namaste|good\s+(?:morning|afternoon|evening))(?:\s+(?:there|bot|propai|assistant))?$")
@@ -143,7 +144,17 @@ class Assistant:
                     "sources": self._source_dicts(result.hits, set()), "mode": "extractive", "model_used": "none"}
 
         try:
-            text = tidy(self.llm.complete(build_messages(question, result.hits, history)))
+            messages = build_messages(question, result.hits, history)
+            text = tidy(self.llm.complete(messages))
+            # every rupee figure must be traceable to what the model was given
+            given = " ".join(m["content"] for m in messages if m["role"] != "assistant")
+            if unsupported(text, given):
+                again = messages + [{"role": "assistant", "content": text}, {"role": "user", "content":
+                        "Some money figures in your answer are not in the passages. Answer again, copying figures "
+                        "exactly as written there. Do no arithmetic and no unit conversion."}]
+                text = tidy(self.llm.complete(again))
+                if unsupported(text, given):
+                    text = safe_answer(calc.text if calc else None)
         except LLMError:
             return {**base, "answer": self._extractive_answer(result.hits),
                     "sources": self._source_dicts(result.hits, set()), "mode": "extractive", "model_used": "none"}
